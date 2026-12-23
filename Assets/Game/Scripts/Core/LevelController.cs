@@ -11,6 +11,32 @@ public class LevelController : MonoBehaviour
     public float minValue;
     public float maxValue;
     public List<MeshRenderer> objectsWithShader;
+    public bool hasOwnSky;
+    public Color sky = Color.white;
+    private Camera skyCamera;
+    private Color previousSky;
+
+    private void OnEnable()
+    {
+        if (!hasOwnSky)
+        {
+            return;
+        }
+        skyCamera = Camera.main;
+        if (skyCamera != null)
+        {
+            previousSky = skyCamera.backgroundColor;
+            skyCamera.backgroundColor = sky;
+        }
+    }
+    private void OnDisable()// the menu and the other levels get their sky back
+    {
+        if (skyCamera != null)
+        {
+            skyCamera.backgroundColor = previousSky;
+            skyCamera = null;
+        }
+    }
     void Start()
     {
         changeValue = maxValue;
