@@ -131,37 +131,24 @@ public class GameController : MonoBehaviour
                 }
             }
         }
-        if(canShootMode)
+        bool tempState = false;
+        foreach (var device in devicesWithPrimaryButton)
         {
-            bool tempState = false;
-            foreach (var device in devicesWithPrimaryButton)
+            if ((device.characteristics & InputDeviceCharacteristics.Right) != 0)
             {
-                if ((device.characteristics & InputDeviceCharacteristics.Right) != 0)
-                {
-                    bool primaryButtonState = false;
-                    tempState = device.TryGetFeatureValue(CommonUsages.triggerButton, out primaryButtonState) // did get a value
-                                && primaryButtonState // the value we got
-                                || tempState; // cumulative result from other controllers
-                }
+                bool primaryButtonState = false;
+                tempState = device.TryGetFeatureValue(CommonUsages.triggerButton, out primaryButtonState) // did get a value
+                            && primaryButtonState // the value we got
+                            || tempState; // cumulative result from other controllers
             }
-            if (tempState != lastButtonState) // Button state changed since last frame
+        }
+        if (tempState != lastButtonState) // Button state changed since last frame
+        {
+            // followed in the menu too, so a trigger that is already held when a level starts is not a shot
+            lastButtonState = tempState;
+            if (canShootMode)
             {
-                Debug.Log("changed button state");
-                isTriggerPressed = !isTriggerPressed;
-                primaryButtonPress.Invoke(tempState);
-                lastButtonState = tempState;
-                if (canFireRealBullet && !isTriggerPressed && bulletsAmount>0)
-                {
-                    virtualBulletController.EndTracking();
-                    FireRealBullet();
-                    canFireRealBullet = false;
-                }
-                if (canFireVirtBullet && isTriggerPressed && bulletsAmount > 0)
-                {
-                    PulledTrigger();
-                    canFireVirtBullet = false;
-                    canFireRealBullet = true;
-                }
+                TriggerChanged(tempState);
             }
         }
         if(virtualBulletController != null)
@@ -169,6 +156,42 @@ public class GameController : MonoBehaviour
             realBulletDistance = virtualBulletController.distance;
             bulletDistance = realBulletDistance / maxBulletDistance;
         }
+    }
+
+    private void TriggerChanged(bool pressed)
+    {
+        isTriggerPressed = pressed;
+        primaryButtonPress.Invoke(pressed);
+        if (canFireRealBullet && !isTriggerPressed && bulletsAmount > 0)
+        {
+            virtualBulletController.EndTracking();
+            FireRealBullet();
+            canFireRealBullet = false;
+        }
+        if (canFireVirtBullet && isTriggerPressed && bulletsAmount > 0)
+        {
+            PulledTrigger();
+            canFireVirtBullet = false;
+            canFireRealBullet = true;
+        }
+    }
+
+    private void ResetShooting()// nothing fired in one level may reach the next one
+    {
+        if (virtualBulletController != null)
+        {
+            virtualBulletController.HideIndicator();
+            virtualBulletController.Dest();
+        }
+        if (realBulletController != null)
+        {
+            Destroy(realBulletController.gameObject);
+        }
+        isTriggerPressed = false;
+        canFireVirtBullet = true;
+        canFireRealBullet = false;
+        clearDots();
+        ClearBulletTrail();
     }
 
     public void GetTrackToRealBullet()
@@ -213,6 +236,7 @@ public class GameController : MonoBehaviour
         audioSource.Play();
         //tutaj odpalic transition sceny
         activeLevel.GetComponent<LevelController>().StartDisappearing();
+        canShootMode = false; // no more shots while the level disappears
         wait = true;
         wTime = waitTime;
         waitForLevel = true;
@@ -224,6 +248,7 @@ public class GameController : MonoBehaviour
         audioSource.Play();
         //tutaj odpalic transition sceny
         activeLevel.GetComponent<LevelController>().StartDisappearing();
+        canShootMode = false; // no more shots while the level disappears
         wait = true;
         wTime = waitTime;
         waitForLevel = true;
@@ -246,7 +271,7 @@ public class GameController : MonoBehaviour
     }
     public void LoadLevel2()
     {
-        ClearBulletTrail();
+        ResetShooting();
         bulletsAmount = maxBulletsAmount;
         pistolController.ResetPistol();
         canShootMode = true;
@@ -259,7 +284,7 @@ public class GameController : MonoBehaviour
 
     public void LoadMenuLevel()
     {
-        ClearBulletTrail();
+        ResetShooting();
         playerController.ControllersToHands();
         canShootMode = false;
         hasPlayerWonLevel = false;

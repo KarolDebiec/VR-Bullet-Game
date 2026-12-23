@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class LeverController : MonoBehaviour
 {
@@ -44,7 +45,9 @@ public class LeverController : MonoBehaviour
     public void StartTrackHand()
     {
         //Debug.Log("zalapo cos lever");
-        target = targetRightHand;
+        // either hand can grab the lever, so follow the one that is holding it
+        XRBaseInteractable interactable = GetComponent<XRBaseInteractable>();
+        target = interactable.isSelected ? interactable.interactorsSelecting[0].transform.gameObject : targetRightHand;
         tracking = true;
     }
     public void StopTrackHand()

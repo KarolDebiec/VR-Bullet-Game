@@ -10,12 +10,14 @@ public class MenuLevelController : MonoBehaviour
     public GameObject commissionHolder;
     public List<GameObject> commisions;
     public List<Vector3> commisionsOriginalPos;
+    private readonly List<Quaternion> commisionsOriginalRot = new List<Quaternion>();
     public void Start()
     {
         foreach (Transform comision in commissionHolder.transform)
         {
             commisions.Add(comision.gameObject);
             commisionsOriginalPos.Add(comision.transform.position);
+            commisionsOriginalRot.Add(comision.transform.rotation);
         }
     }
     public void SetupMenuLevel()// call this every time menu level is set active
@@ -26,7 +28,12 @@ public class MenuLevelController : MonoBehaviour
         int i = 0;
         foreach (GameObject comision in commisions)
         {
-            comision.transform.position = commisionsOriginalPos[i];
+            comision.transform.SetPositionAndRotation(commisionsOriginalPos[i], commisionsOriginalRot[i]);
+            if (comision.TryGetComponent<Rigidbody>(out var body) && !body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
             i++;
         }
         //

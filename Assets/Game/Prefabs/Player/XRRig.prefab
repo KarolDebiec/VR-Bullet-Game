@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 541096551}
   - component: {fileID: 541096546}
   - component: {fileID: 541096550}
+  - component: {fileID: 541096552}
   m_Layer: 0
   m_Name: RightController
   m_TagString: Controller
@@ -54,7 +55,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Device: 1
   m_PoseSource: 5
-  m_PoseProviderComponent: {fileID: 0}
+  m_PoseProviderComponent: {fileID: 541096552}
   m_TrackingType: 0
   m_UpdateType: 0
   m_UseRelativeTransform: 0
@@ -113,7 +114,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_UpdateTrackingType: 0
-  m_EnableInputTracking: 1
+  m_EnableInputTracking: 0
   m_EnableInputActions: 1
   m_ModelPrefab: {fileID: 0}
   m_ModelParent: {fileID: 0}
@@ -216,6 +217,19 @@ MonoBehaviour:
   m_HapticHoverCancelIntensity: 0
   m_HapticHoverCancelDuration: 0
   m_AllowHoverHapticsWhileSelecting: 1
+--- !u!114 &541096552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2968690414437908385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88c57fa5831f4fdea544f46561b8df3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hand: 5
 --- !u!1 &2968690414494369163
 GameObject:
   m_ObjectHideFlags: 0
@@ -432,6 +446,7 @@ GameObject:
   - component: {fileID: 4360547235432463373}
   - component: {fileID: 6616131802316791777}
   - component: {fileID: 2341433751303405689}
+  - component: {fileID: 541096553}
   m_Layer: 0
   m_Name: LeftController
   m_TagString: Controller
@@ -471,7 +486,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Device: 1
   m_PoseSource: 4
-  m_PoseProviderComponent: {fileID: 0}
+  m_PoseProviderComponent: {fileID: 541096553}
   m_TrackingType: 0
   m_UpdateType: 0
   m_UseRelativeTransform: 0
@@ -516,7 +531,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_UpdateTrackingType: 0
-  m_EnableInputTracking: 1
+  m_EnableInputTracking: 0
   m_EnableInputActions: 1
   m_ModelPrefab: {fileID: 0}
   m_ModelParent: {fileID: 0}
@@ -619,6 +634,19 @@ MonoBehaviour:
   m_HapticHoverCancelIntensity: 0
   m_HapticHoverCancelDuration: 0
   m_AllowHoverHapticsWhileSelecting: 1
+--- !u!114 &541096553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2968690415632710995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88c57fa5831f4fdea544f46561b8df3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hand: 4
 --- !u!1 &7873128893645747508
 GameObject:
   m_ObjectHideFlags: 0

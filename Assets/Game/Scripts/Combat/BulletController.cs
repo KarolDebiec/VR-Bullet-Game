@@ -91,16 +91,25 @@ public class BulletController : MonoBehaviour
             ended = true;
             bulletPositions.Add(gameObject.transform.position);
             bulletRotations.Add(gameObject.transform.localRotation);
-            objectToMove.transform.position = new Vector3(0,-1000,0);
+            HideIndicator();
             gameController.VirtualBulletStopped();
         }
     }
+    public void HideIndicator()
+    {
+        if (objectToMove != null)
+        {
+            objectToMove.transform.position = new Vector3(0, -1000, 0);
+        }
+    }
+
     public void EndTracking()
     {
         bulletPositions.Add(gameObject.transform.position);
         bulletRotations.Add(gameObject.transform.localRotation);
         fired = false;
         ended = true;
+        HideIndicator();
         gameController.VirtualBulletStopped();
         //Dest();
     }
