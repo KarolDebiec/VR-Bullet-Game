@@ -41,10 +41,15 @@ public class ChooseBoxController : MonoBehaviour
         int count = commissionsInside.Count;
         Chosen = count > 0 ? commissionsInside[count - 1].GetComponent<CommissionCard>() : null;
         menuLevelController.chosenLevel = count > 0 ? commissionsInside[count - 1].commissionLevel : null;
+        menuLevelController.chosenNumber = Chosen != null ? Chosen.number : 0;
     }
 
     public void PulledLever()
     {
+        if (Chosen != null)
+        {
+            Chosen.Approve();
+        }
         menuLevelController.ActivatedCommissionBox();
     }
 

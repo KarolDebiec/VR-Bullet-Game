@@ -7,6 +7,8 @@ public class MenuLevelController : MonoBehaviour
 {
     public GameController gameController;
     public GameObject chosenLevel;
+    public int chosenNumber; // of the job, 0 when it is not one of the numbered ones
+    public ArchiveDrawer archive; // where the finished jobs are, not every menu has one
     public GameObject lever;
     public GameObject commissionHolder;
     public List<GameObject> commisions;
@@ -39,6 +41,7 @@ public class MenuLevelController : MonoBehaviour
         }
         //
         chosenLevel = null;
+        chosenNumber = 0;
         Debug.Log("menu level has beem setup");
     }
 
@@ -46,6 +49,10 @@ public class MenuLevelController : MonoBehaviour
     // so without this it would stay in the hand for the whole level.
     public void PutCommissionsBack()
     {
+        if (archive != null)
+        {
+            archive.LetGo();
+        }
         foreach (GameObject comision in commisions)
         {
             XRGrabInteractable grab = comision.GetComponent<XRGrabInteractable>();
@@ -60,7 +67,7 @@ public class MenuLevelController : MonoBehaviour
     {
         if(chosenLevel != null)
         {
-            gameController.LoadLevel(chosenLevel);
+            gameController.LoadLevel(chosenLevel, chosenNumber);
         }
     }
 }

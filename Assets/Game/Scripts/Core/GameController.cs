@@ -14,6 +14,7 @@ public class GameController : MonoBehaviour
     public GameObject activeLevel;
     //
     private GameObject levelToLoad;
+    private int jobNumber; // of the level that is being played, 0 when it does not count
 
     public PlayerController playerController;
 
@@ -242,6 +243,7 @@ public class GameController : MonoBehaviour
         wTime = waitTime;
         waitForLevel = true;
         hasPlayerWonLevel = true;
+        JobRecord.Finish(jobNumber);
     }
     public void outOfBullets()
     {
@@ -261,19 +263,21 @@ public class GameController : MonoBehaviour
         audioSource.Play();
     }
 
-    public void LoadLevel(GameObject level)// this and loadmenulevel is to be changed
+    public void LoadLevel(GameObject level, int number = 0)// this and loadmenulevel is to be changed
     {
         if (levelChange != null)
         {
             if (levelChange.Play(LoadLevel2))
             {
                 levelToLoad = level;
+                jobNumber = number;
                 hasPlayerWonLevel = false;
                 menuLevel.GetComponent<LevelController>().StartDisappearing();
             }
             return;
         }
         levelToLoad = level;
+        jobNumber = number;
         wait = true;
         waitForMenuLevel = true;
         wTime = waitTime;
