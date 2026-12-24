@@ -23,7 +23,7 @@ public class RangeStation : MonoBehaviour
 
     public Vector3 tipOffset = new Vector3(0f, 0.17f, 0f); // from the left hand
 
-    [HideInInspector] public ShootingRange range;
+    [HideInInspector] public RangeRoom range;
 
     private readonly List<Transform> ghosts = new List<Transform>();
 
@@ -54,6 +54,12 @@ public class RangeStation : MonoBehaviour
     // Put everything where the recording had it at this time.
     public virtual void Replay(float time) { }
 
+    // Whether the real bullet ends at this target, obstacle or protected thing.
+    public virtual bool Stops(Collider other) { return true; }
+
+    // The real bullet is done. Take still counts what is struck now.
+    public virtual void Finish(RangeTake take) { }
+
     // A few words for the board while the player records or watches.
     public virtual string Status() { return ""; }
 
@@ -71,25 +77,24 @@ public class RangeStation : MonoBehaviour
     // What the left hand can do right now, shown next to it.
     public virtual string Tip() { return ""; }
 
-    public virtual string Report(List<RangeShot> shots, int targets)
+    public virtual string Report(int hit, int targets)
     {
-        List<Collider> hit = new List<Collider>();
-        foreach (RangeShot shot in shots)
-        {
-            if (shot.target != null && !hit.Contains(shot.target))
-            {
-                hit.Add(shot.target);
-            }
-        }
         if (dualShots || targets == 1)
         {
-            return hit.Count > 0 ? "Target hit" : "Missed";
+            return hit > 0 ? "Target hit" : "Missed";
         }
-        return hit.Count + " of " + targets + " targets hit";
+        return hit + " of " + targets + " targets hit";
     }
 
     // A green double of something in the room. Without its own rules it only shows during a recording.
     protected Transform MakeGhost(Transform original)
+    {
+        Transform ghost = MakeDouble(original);
+        ghosts.Add(ghost);
+        return ghost;
+    }
+
+    protected Transform MakeDouble(Transform original)
     {
         Transform ghost = Instantiate(original, original.parent);
         ghost.name = original.name + " Ghost";
@@ -117,7 +122,6 @@ public class RangeStation : MonoBehaviour
             item.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         ghost.gameObject.SetActive(false);
-        ghosts.Add(ghost);
         return ghost;
     }
 

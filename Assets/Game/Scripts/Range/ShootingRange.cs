@@ -1,43 +1,18 @@
-using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
-using UnityEngine.XR;
-
-// What one controller is doing this frame.
-[System.Serializable]
-public struct RangeHand
-{
-    public bool trigger;
-    public bool grip;
-    public bool primary; // X on the left hand, A on the right one
-    public bool secondary; // Y on the left hand, B on the right one
-    public Vector2 stick;
-}
 
 // A practice level where every campaign mechanic can be tried and swapped on the spot.
 // It runs its own shots, so hitting, missing or firing again never ends the level.
-public class ShootingRange : MonoBehaviour
+public class ShootingRange : RangeRoom
 {
     public RangeStation[] stations;
     public int current;
-
-    [Header("Shot")]
-    public float splitAngle = 15f;
-    public Vector3 bulletSize = new Vector3(0.03f, 0.03f, 0.11f);
-    public GameObject rehearsalBullet;
-    public GameObject realBullet;
-    public BulletTrack track;
-    public Material ghostMaterial;
-    public GameObject hitParticleEffect;
-    public GameObject hitSoundEffect;
 
     [Header("Board")]
     public TextMeshPro titleText;
     public TextMeshPro ruleText;
     public TextMeshPro controlsText;
-    public TextMeshPro statusText;
-    public TextMeshPro handTip;
 
     [Header("Console")]
     public Renderer[] stationButtons;
@@ -51,49 +26,16 @@ public class ShootingRange : MonoBehaviour
     public Color chosenLabelColor = Color.black;
     public float touchDepth = 0.05f;
 
-    [Header("Input")]
-    public bool readControllers = true; // off: something else fills in left and right
-    public RangeHand left;
-    public RangeHand right;
-
-    private RangeHand lastLeft;
-    private RangeHand lastRight;
-    private GameController gameController;
-    private RangeTake rightTake;
-    private RangeTake leftTake;
-    private Transform rightHand;
-    private Transform floorMarker;
-    private Transform head;
     private bool stickCentred = true;
     private bool leftTouching = true; // a hand that is already at a button when the range opens has to leave it first
     private bool rightTouching = true;
     private bool leaving;
 
-    public Transform LeftHand { get; private set; }
-    public bool LeftTriggerDown { get { return left.trigger && !lastLeft.trigger; } }
-    public bool LeftGripDown { get { return left.grip && !lastLeft.grip; } }
-    public bool LeftPrimaryDown { get { return left.primary && !lastLeft.primary; } }
-    public bool LeftSecondaryDown { get { return left.secondary && !lastLeft.secondary; } }
-    public RangeStation Station { get { return stations[current]; } }
-    public RangeTake RightTake { get { return rightTake; } }
-    public RangeTake LeftTake { get { return leftTake; } }
-    public RangeShot MainShot { get { return rightTake.Shot; } }
-    public RangePhase Phase { get { return rightTake.phase; } }
-    public int TargetCount { get; private set; }
+    public override RangeStation Station { get { return stations[current]; } }
 
-    private void Awake()
+    protected override void Awake()
     {
-        gameController = GameObject.FindGameObjectWithTag("GameController").GetComponent<GameController>();
-        gameController.canShootMode = false; // the range fires the shots itself
-        LeftController leftController = gameController.playerController.leftController;
-        rightHand = gameController.rightController.transform;
-        LeftHand = leftController.transform;
-        rightTake = new RangeTake(this, gameController, false, rightHand,
-            gameController.pistolBulletOrigin.transform, gameController.pistolController);
-        leftTake = new RangeTake(this, gameController, true, LeftHand,
-            LeftHand.Find("PistolBulletOriginLeft"), leftController.pistol.GetComponent<PistolController>());
-        floorMarker = GameObject.FindWithTag("Indicator").transform;
-        head = Camera.main.transform;
+        base.Awake();
         foreach (RangeStation station in stations)
         {
             station.range = this;
@@ -101,21 +43,14 @@ public class ShootingRange : MonoBehaviour
         }
     }
 
-    private void Start()
+    protected override void Start()
     {
+        base.Start();
         for (int i = 0; i < stations.Length; i++)
         {
             stationLabels[i].text = (i + 1) + "  " + stations[i].title;
         }
-        // a trigger still held from the menu is not a shot
-        lastLeft = Read(XRNode.LeftHand);
-        lastRight = Read(XRNode.RightHand);
         Choose(current);
-    }
-
-    private void OnDestroy()
-    {
-        HideMarker();
     }
 
     private void Update()
@@ -124,52 +59,14 @@ public class ShootingRange : MonoBehaviour
         {
             return; // the blocks are closing in
         }
-        if (readControllers)
-        {
-            left = Read(XRNode.LeftHand);
-            right = Read(XRNode.RightHand);
-        }
+        ReadHands();
         if (UseConsole())
         {
             return; // back to the menu
         }
-        float delta = Time.deltaTime;
-        Station.Live(delta);
-        rightTake.Update(delta, right.trigger, right.trigger && !lastRight.trigger);
-        if (Station.dualShots)
-        {
-            leftTake.Update(delta, left.trigger, LeftTriggerDown);
-        }
+        RunShots(Time.deltaTime);
         statusText.text = Station.dualShots ? DualStatus() : Station.Board(rightTake.Status());
-        MarkFloor();
-        lastLeft = left;
-        lastRight = right;
-    }
-
-    private void LateUpdate()
-    {
-        string tip = Station.dualShots ? "" : Station.Tip();
-        handTip.gameObject.SetActive(tip != "");
-        handTip.text = tip;
-        Vector3 position = LeftHand.position + Station.tipOffset;
-        handTip.transform.SetPositionAndRotation(position, Quaternion.LookRotation(position - head.position));
-    }
-
-    private static RangeHand Read(XRNode node)
-    {
-        RangeHand hand = new RangeHand();
-        InputDevice device = InputDevices.GetDeviceAtXRNode(node);
-        device.TryGetFeatureValue(CommonUsages.triggerButton, out hand.trigger);
-        device.TryGetFeatureValue(CommonUsages.gripButton, out hand.grip);
-        device.TryGetFeatureValue(CommonUsages.primaryButton, out hand.primary);
-        device.TryGetFeatureValue(CommonUsages.secondaryButton, out hand.secondary);
-        device.TryGetFeatureValue(CommonUsages.primary2DAxis, out hand.stick);
-        return hand;
-    }
-
-    public void Buzz(bool leftHand, float strength, float seconds)
-    {
-        InputDevices.GetDeviceAtXRNode(leftHand ? XRNode.LeftHand : XRNode.RightHand).SendHapticImpulse(0, strength, seconds);
+        KeepHands();
     }
 
     // ---------------------------------------------------------------- the board
@@ -187,31 +84,6 @@ public class ShootingRange : MonoBehaviour
         return "Left: " + (leftStatus == "" ? "ready" : leftStatus) + "  |  Right: " + (rightStatus == "" ? "ready" : rightStatus);
     }
 
-    // The disc under the bullet shows how far away it is, as in the other levels.
-    private void MarkFloor()
-    {
-        RangeTake take = Phase == RangePhase.Recording || !Station.dualShots ? rightTake : leftTake;
-        RaycastHit hit;
-        if (take.phase == RangePhase.Recording && take.Shot.flying
-            && Physics.Raycast(take.Shot.position, Vector3.down, out hit, 10f, Physics.AllLayers, QueryTriggerInteraction.Collide)
-            && hit.collider.CompareTag("Obstacle"))
-        {
-            floorMarker.position = hit.point;
-        }
-        else
-        {
-            HideMarker();
-        }
-    }
-
-    private void HideMarker()
-    {
-        if (floorMarker != null)
-        {
-            floorMarker.position = new Vector3(0f, -1000f, 0f);
-        }
-    }
-
     // ---------------------------------------------------------------- choosing a mechanic
 
     public void Choose(int index)
@@ -226,16 +98,7 @@ public class ShootingRange : MonoBehaviour
         leftTake.Forget();
         Station.gameObject.SetActive(false);
         current = (index + stations.Length) % stations.Length;
-        Station.gameObject.SetActive(true);
-        Station.Clear();
-        TargetCount = 0;
-        foreach (Collider item in Station.GetComponentsInChildren<Collider>(true))
-        {
-            TargetCount += item.CompareTag("Target") ? 1 : 0;
-        }
-        LeftController leftController = gameController.playerController.leftController;
-        leftController.pistol.SetActive(Station.dualShots);
-        leftController.hand.SetActive(!Station.dualShots);
+        OpenStation();
         for (int i = 0; i < stationButtons.Length; i++)
         {
             stationButtons[i].sharedMaterial = i == current ? chosenMaterial : buttonMaterial;

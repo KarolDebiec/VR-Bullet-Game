@@ -3,7 +3,7 @@ using UnityEngine;
 // Which of the jobs were finished. It is kept on the device, so the archive is still there the next day.
 public static class JobRecord
 {
-    public const int Jobs = 100;
+    public const int Jobs = 110; // a hundred, and the ten on the blacklist
 
     public static bool IsDone(int number)
     {

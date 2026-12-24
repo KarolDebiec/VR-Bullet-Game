@@ -60,6 +60,7 @@ public class RangeShot
     public GameObject bullet;
     public BulletTrack track;
     public bool done;
+    public float ended; // when it was done, on the clock of the recording
     public bool stopped; // it hit something before the end of its path
-    public Collider target; // what it hit, if that was a target
+    public Collider target; // what it hit, if that was a target or something protected
 }

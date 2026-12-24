@@ -58,7 +58,7 @@ public class HandFlight : MonoBehaviour
         Holding = false; // a grip that is still held grabs again from where the hand is now
     }
 
-    public void Fly(ShootingRange range, float delta)
+    public void Fly(RangeRoom range, float delta)
     {
         Transform hand = range.LeftHand;
         if (range.left.grip && !Holding)
@@ -129,7 +129,7 @@ public class HandFlight : MonoBehaviour
         return System.Array.IndexOf(passes, item) >= 0;
     }
 
-    public void ShowStick(ShootingRange range, bool visible)
+    public void ShowStick(RangeRoom range, bool visible)
     {
         model.gameObject.SetActive(visible);
         grabMark.gameObject.SetActive(visible && Holding);

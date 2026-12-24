@@ -19,8 +19,9 @@ public class RangeTake
     private static readonly RaycastHit[] sweepHits = new RaycastHit[32];
 
     private readonly List<RangeShot> shots = new List<RangeShot>();
+    private readonly List<Collider> struck = new List<Collider>(); // targets and protected things
     private readonly BulletTrack[] branches = new BulletTrack[4];
-    private readonly ShootingRange range;
+    private readonly RangeRoom range;
     private readonly GameController game;
     private readonly bool leftHand;
     private readonly Transform hand;
@@ -28,7 +29,7 @@ public class RangeTake
     private readonly PistolController pistol;
     private float resultLeft;
 
-    public RangeTake(ShootingRange range, GameController game, bool leftHand, Transform hand, Transform muzzle, PistolController pistol)
+    public RangeTake(RangeRoom range, GameController game, bool leftHand, Transform hand, Transform muzzle, PistolController pistol)
     {
         this.range = range;
         this.game = game;
@@ -40,6 +41,8 @@ public class RangeTake
 
     public RangeShot Shot { get { return shots.Count > 0 ? shots[0] : null; } }
     public List<RangeShot> Shots { get { return shots; } }
+    public Collider Harmed { get; private set; } // something that should not have been hit
+    public int TargetsHit { get { return struck.Count - (Harmed != null ? 1 : 0); } }
     private RangeStation Station { get { return range.Station; } }
     private float FlightRange { get { return Station.flightRange > 0f ? Station.flightRange : game.maxBulletDistance; } }
 
@@ -96,13 +99,18 @@ public class RangeTake
     public void GetReady()
     {
         phase = RangePhase.Ready;
-        foreach (RangeShot shot in shots)
+        foreach (Collider item in struck)
         {
-            Animator animator = shot.target != null ? shot.target.GetComponentInChildren<Animator>() : null;
+            Animator animator = item != null ? item.GetComponentInChildren<Animator>() : null;
             if (animator != null && animator.isActiveAndEnabled)
             {
                 animator.Rebind(); // stand up again
             }
+        }
+        struck.Clear();
+        Harmed = null;
+        foreach (RangeShot shot in shots)
+        {
             shot.target = null;
         }
         if (!leftHand)
@@ -126,6 +134,8 @@ public class RangeTake
             Drop(branches[i]);
             branches[i] = null;
         }
+        struck.Clear();
+        Harmed = null;
         result = "";
     }
 
@@ -301,7 +311,15 @@ public class RangeTake
         {
             phase = RangePhase.Result;
             resultLeft = Station.resultTime;
-            result = Station.Report(shots, range.TargetCount);
+            if (!leftHand)
+            {
+                Station.Finish(this);
+            }
+            foreach (Collider item in struck)
+            {
+                SetAnimatorSpeed(item, 1f); // whatever happened to its time, it falls over in ours
+            }
+            result = Harmed != null ? "The " + Harmed.name.ToLowerInvariant() + " was hit" : Station.Report(TargetsHit, range.TargetCount);
         }
     }
 
@@ -340,6 +358,7 @@ public class RangeTake
         if (hit != null || clock >= shot.path.End)
         {
             shot.done = true;
+            shot.ended = Mathf.Min(clock, shot.path.End);
             Object.Destroy(shot.bullet);
         }
         bool complete = shot.done && !shot.stopped;
@@ -362,7 +381,8 @@ public class RangeTake
         for (int i = 0; i < count; i++)
         {
             Collider other = sweepHits[i].collider;
-            if (sweepHits[i].distance < closestDistance && (other.CompareTag("Target") || other.CompareTag("Obstacle")))
+            if (sweepHits[i].distance < closestDistance && Station.Stops(other)
+                && (other.CompareTag("Target") || other.CompareTag("Obstacle") || other.CompareTag("Protected")))
             {
                 closest = other;
                 closestDistance = sweepHits[i].distance;
@@ -377,25 +397,68 @@ public class RangeTake
 
     private void Hit(RangeShot shot, Collider other)
     {
-        Object.Instantiate(range.hitParticleEffect, shot.position, shot.rotation, range.transform);
-        Object.Instantiate(range.hitSoundEffect, shot.position, shot.rotation, range.transform);
-        if (other.CompareTag("Target"))
+        if (!other.CompareTag("Obstacle"))
         {
             shot.target = other;
-            hitMoment = Time.time;
-            game.audioSource.PlayOneShot(game.winClip);
-            Animator animator = other.GetComponentInChildren<Animator>();
-            if (animator != null)
-            {
-                animator.SetTrigger("Hit");
-            }
+            Strike(other, shot.position, shot.rotation);
             return;
         }
+        ShowHit(shot.position, shot.rotation);
         ObstacleController obstacle = other.GetComponent<ObstacleController>();
         if (obstacle != null && !obstacle.isJiggle)
         {
             obstacle.ObstacleHit();
         }
-        game.audioSource.PlayOneShot(game.missClip);
+        if (!range.HasVerdict)
+        {
+            game.audioSource.PlayOneShot(game.missClip);
+        }
+    }
+
+    // A target or something protected is hit. Each of them counts once.
+    public void Strike(Collider other, Vector3 position, Quaternion rotation)
+    {
+        if (struck.Contains(other) || (Harmed != null && other.CompareTag("Protected")))
+        {
+            return;
+        }
+        struck.Add(other);
+        ShowHit(position, rotation);
+        bool first = hitMoment != Time.time; // several at once are heard as one
+        hitMoment = Time.time;
+        SetAnimatorSpeed(other, 1f);
+        if (other.CompareTag("Protected"))
+        {
+            Harmed = other;
+            if (!range.HasVerdict)
+            {
+                game.audioSource.PlayOneShot(game.missClip);
+            }
+            return;
+        }
+        if (first && !range.HasVerdict)
+        {
+            game.audioSource.PlayOneShot(game.winClip);
+        }
+        Animator animator = other.GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            animator.SetTrigger("Hit");
+        }
+    }
+
+    private void ShowHit(Vector3 position, Quaternion rotation)
+    {
+        Object.Instantiate(range.hitParticleEffect, position, rotation, range.transform);
+        Object.Instantiate(range.hitSoundEffect, position, rotation, range.transform);
+    }
+
+    private static void SetAnimatorSpeed(Collider item, float speed)
+    {
+        Animator animator = item.GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            animator.speed = speed;
+        }
     }
 }

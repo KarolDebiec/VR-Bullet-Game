@@ -7,13 +7,14 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 // Its place is on the desk until the job is finished, and in a folder of the archive after that.
 public class CommissionCard : MonoBehaviour
 {
-    public int number; // 1 to 100, 0 for practice
+    public int number; // 1 to 110, 0 for practice
     public string title;
     [TextArea] public string brief;
     public GameObject figure; // the target, shown on the machine while this contract is in it
     public TextMeshPro stamp;
     public ChooseBoxController box;
     public Transform slot; // where it sits in the machine
+    public float deskSize = 1f; // smaller where many lie next to each other, in a hand it is always full size
     public float glideTime = 0.3f;
     public float filingTime = 0.9f;
 
@@ -118,7 +119,7 @@ public class CommissionCard : MonoBehaviour
     {
         Vector3 goal = home;
         Quaternion goalTurn = homeTurn;
-        float size = 1f;
+        float size = deskSize;
         Transform place = inserted ? slot : filing != null ? filing : folder != null ? folder.PlaceOf(number) : null;
         if (place != null)
         {

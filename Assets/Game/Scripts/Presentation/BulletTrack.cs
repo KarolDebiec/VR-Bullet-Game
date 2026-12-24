@@ -4,6 +4,7 @@ using UnityEngine;
 // The line a recording leaves in the air, drawn as a tube so it keeps its shape from every side.
 // It is see-through. Striped is the plan, thick and solid is where the real thing has been, grey is what it never reached.
 // Red is a bullet; other things that leave a line use another material.
+// A charged piece is thicker and has a green edge, and it can be lit as a laser.
 // Every collar is half a second, so far apart means fast. A bead is something the player did there.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class BulletTrack : MonoBehaviour
@@ -17,10 +18,11 @@ public class BulletTrack : MonoBehaviour
     private const float BeadThickness = 5f;
     private static readonly int flownProperty = Shader.PropertyToID("_Flown");
     private static readonly int stoppedProperty = Shader.PropertyToID("_Stopped");
+    private static readonly int litProperty = Shader.PropertyToID("_Lit");
 
     private readonly List<Vector3> centres = new List<Vector3>();
     private readonly List<Vector3> normals = new List<Vector3>();
-    private readonly List<Vector3> rings = new List<Vector3>(); // thickness, length so far, bead
+    private readonly List<Vector4> rings = new List<Vector4>(); // thickness, length so far, bead, charged
     private readonly List<int> triangles = new List<int>();
     private Mesh mesh;
     private Material material;
@@ -32,6 +34,7 @@ public class BulletTrack : MonoBehaviour
     private float length;
     private float nextBeat;
     private float lastCollar;
+    private float charge;
     private bool started;
     private bool changed;
 
@@ -66,6 +69,7 @@ public class BulletTrack : MonoBehaviour
         rings.Clear();
         triangles.Clear();
         length = 0f;
+        charge = 0f;
         started = false;
         changed = true;
         Show(0f, false);
@@ -128,6 +132,32 @@ public class BulletTrack : MonoBehaviour
         changed = true;
     }
 
+    // From here on the line is charged, or no longer.
+    public void Charge(bool on)
+    {
+        float next = on ? 1f : 0f;
+        if (charge == next)
+        {
+            return;
+        }
+        if (centres.Count > 0)
+        {
+            Vector3 tip = centres[centres.Count - 1];
+            Finish(tip, Vector3.Distance(last, tip));
+            charge = next;
+            AddRing(tip, 1f, length, 0f); // the same place once more, so the change is a clean cut
+            AddRing(tip, 1f, length, 0f);
+            changed = true;
+        }
+        charge = next;
+    }
+
+    // How brightly the charged pieces shine: 0 is only charged, 1 is the laser.
+    public void Light(float amount)
+    {
+        material.SetFloat(litProperty, amount);
+    }
+
     // Solid up to this many metres. When it stopped there, the rest turns grey.
     public void Show(float flown, bool stopped)
     {
@@ -173,7 +203,7 @@ public class BulletTrack : MonoBehaviour
             float angle = i * 2f * Mathf.PI / Sides;
             centres.Add(centre);
             normals.Add(up * Mathf.Cos(angle) + side * Mathf.Sin(angle));
-            rings.Add(new Vector3(thickness, at, bead));
+            rings.Add(new Vector4(thickness, at, bead, charge));
         }
         if (first == 0)
         {
@@ -200,7 +230,7 @@ public class BulletTrack : MonoBehaviour
             float angle = i * 2f * Mathf.PI / Sides;
             centres[first + i] = centre;
             normals[first + i] = up * Mathf.Cos(angle) + side * Mathf.Sin(angle);
-            rings[first + i] = new Vector3(rings[first + i].x, at, rings[first + i].z);
+            rings[first + i] = new Vector4(rings[first + i].x, at, rings[first + i].z, rings[first + i].w);
         }
     }
 
