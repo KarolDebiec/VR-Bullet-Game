@@ -4,7 +4,8 @@ using UnityEngine;
 public enum RangeSpeed { Slow, Medium, Full }
 
 // One mechanic on the shooting range. Used as it is, it only needs the bullets.
-// Mechanics for the left hand override Rehearse and Replay (recorded) or Live (during playback).
+// The bullet is red. Green is the plan for everything else and solid is what really happens: whatever the left hand does
+// during a recording moves a green double, and the real thing repeats it when the bullet is sent.
 public class RangeStation : MonoBehaviour
 {
     public string title;
@@ -14,59 +15,117 @@ public class RangeStation : MonoBehaviour
     public RangeSpeed playback = RangeSpeed.Full;
     public bool speedLocked;
     public float resultTime = 3f;
+    public float flightSpeed = 2f; // of the bullet while it is recorded, in metres per second. Slower is more time
+    public float flightRange; // how far the bullet gets, in metres. 0 is as far as in the levels
     public bool dualShots;
-    public bool canSplit;
+    public bool splitsOnRelease;
+    public bool fliesStraight; // the right hand only aims, something else bends the shot
+
+    public Vector3 tipOffset = new Vector3(0f, 0.17f, 0f); // from the left hand
 
     [HideInInspector] public ShootingRange range;
 
-    // Forget the recording and put everything back where it starts.
+    private readonly List<Transform> ghosts = new List<Transform>();
+
+    // Put everything back where it starts.
     public virtual void Clear() { }
+
+    // The player picks another mechanic.
+    public virtual void Leave() { }
+
+    // What the left hand can do at any moment. Not recorded.
+    public virtual void Live(float delta) { }
+
+    // A recording starts.
+    public virtual void Begin()
+    {
+        ShowGhosts(true);
+    }
 
     // The left hand's part of the recording.
     public virtual void Rehearse(float time, float delta) { }
 
+    // The recording is over, from here on only Replay moves things.
+    public virtual void Commit()
+    {
+        ShowGhosts(false);
+    }
+
     // Put everything where the recording had it at this time.
     public virtual void Replay(float time) { }
-
-    // What the left hand can do while the recording plays. Not recorded.
-    public virtual void Live(float delta) { }
 
     // A few words for the board while the player records or watches.
     public virtual string Status() { return ""; }
 
-    public virtual string Report(List<RangeShot> shots, int hits, int targets)
+    // The whole line on the board. Shot is what the pistol has to say.
+    public virtual string Board(string shot)
     {
-        if (dualShots)
+        if (shot == "")
         {
-            return DualReport(shots);
+            return "Hold the right trigger to fire";
         }
-        if (targets == 1)
-        {
-            return hits == 1 ? "Target hit" : "Missed";
-        }
-        return hits + " of " + targets + " targets hit";
+        string more = range.Phase == RangePhase.Recording || range.Phase == RangePhase.Playback ? Status() : "";
+        return more == "" ? shot : shot + "  |  " + more;
     }
 
-    private static string DualReport(List<RangeShot> shots)
+    // What the left hand can do right now, shown next to it.
+    public virtual string Tip() { return ""; }
+
+    public virtual string Report(List<RangeShot> shots, int targets)
     {
-        RangeShot left = shots.Find(shot => shot.leftHand);
-        RangeShot right = shots.Find(shot => !shot.leftHand);
-        bool leftHit = left != null && left.target != null;
-        bool rightHit = right != null && right.target != null;
-        if (!leftHit || !rightHit)
+        List<Collider> hit = new List<Collider>();
+        foreach (RangeShot shot in shots)
         {
-            return leftHit ? "Only the left shot hit" : rightHit ? "Only the right shot hit" : "Both missed";
+            if (shot.target != null && !hit.Contains(shot.target))
+            {
+                hit.Add(shot.target);
+            }
         }
-        if (left.target == right.target)
+        if (dualShots || targets == 1)
         {
-            return "Both shots hit the same target";
+            return hit.Count > 0 ? "Target hit" : "Missed";
         }
-        float gap = Mathf.Abs(left.hitTime - right.hitTime);
-        string seconds = gap.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " s";
-        if (gap <= 0.15f)
+        return hit.Count + " of " + targets + " targets hit";
+    }
+
+    // A green double of something in the room. Without its own rules it only shows during a recording.
+    protected Transform MakeGhost(Transform original)
+    {
+        Transform ghost = Instantiate(original, original.parent);
+        ghost.name = original.name + " Ghost";
+        foreach (Transform part in ghost.GetComponentsInChildren<Transform>(true))
         {
-            return "Hit together, " + seconds + " apart";
+            part.tag = "Untagged";
         }
-        return (left.hitTime < right.hitTime ? "Left" : "Right") + " hit first by " + seconds;
+        foreach (Collider item in ghost.GetComponentsInChildren<Collider>(true))
+        {
+            item.enabled = false;
+            Destroy(item);
+        }
+        foreach (MonoBehaviour item in ghost.GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            Destroy(item);
+        }
+        foreach (Renderer item in ghost.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] materials = new Material[item.sharedMaterials.Length];
+            for (int i = 0; i < materials.Length; i++)
+            {
+                materials[i] = range.ghostMaterial;
+            }
+            item.sharedMaterials = materials;
+            item.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        ghost.gameObject.SetActive(false);
+        ghosts.Add(ghost);
+        return ghost;
+    }
+
+    private void ShowGhosts(bool visible)
+    {
+        foreach (Transform ghost in ghosts)
+        {
+            ghost.gameObject.SetActive(visible);
+        }
     }
 }

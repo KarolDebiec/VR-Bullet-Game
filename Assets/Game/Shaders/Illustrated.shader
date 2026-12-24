@@ -18,6 +18,7 @@ Shader "VR Trajectory/Illustrated"
         _Strength ("Paper, brush and dot strength", Range(0, 1)) = 0.82
         [ToggleUI] _Facets ("Flat facets (smooth-normal meshes)", Float) = 0
         [ToggleUI] _InkDepth ("Keep outline over later geometry", Float) = 0
+        [Enum(With the level,0,Always there,2)] _WaveSide ("In a block wave", Float) = 0
     }
 
     SubShader
@@ -26,6 +27,14 @@ Shader "VR Trajectory/Illustrated"
 
         CGINCLUDE
         #include "UnityCG.cginc"
+        #include "BlockWave.cginc"
+
+        half _WaveSide;
+
+        half WaveSide()
+        {
+            return _WaveSide > 1.5h ? 0 : _WaveSide == 0 ? _WaveLook.w : _WaveSide;
+        }
 
         half _Style, _LineWidth, _CornerJoin;
         half4 _Ink;
@@ -67,6 +76,7 @@ Shader "VR Trajectory/Illustrated"
             #pragma fragment Frag
             #pragma multi_compile_fwdbase nodirlightmap nodynlightmap novertexlight
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _BLOCK_WAVE
             #include "Lighting.cginc"
             #include "AutoLight.cginc"
 
@@ -137,6 +147,9 @@ Shader "VR Trajectory/Illustrated"
             half4 Frag(Surface i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                #if defined(_BLOCK_WAVE)
+                    half glow = WaveCut(i.worldPos, normalize(i.normal), WaveSide());
+                #endif
                 int style = CurrentStyle();
                 half3 albedo = tex2D(_MainTex, TRANSFORM_TEX(i.uv, _MainTex)).rgb * _Color.rgb;
                 half3 normal = normalize(i.normal);
@@ -213,6 +226,9 @@ Shader "VR Trajectory/Illustrated"
                     half coverage = saturate(border + 0.5 - min(edge.x, edge.y));
                     color = lerp(color, _Ink.rgb, coverage * (style == 3 ? 0.64h : 1.0h));
                 }
+                #if defined(_BLOCK_WAVE)
+                    color = lerp(color, _WaveColor.rgb, glow);
+                #endif
                 return half4(color + _EmissionColor.rgb, 1);
             }
             ENDCG
@@ -229,11 +245,16 @@ Shader "VR Trajectory/Illustrated"
             #pragma vertex Outline
             #pragma fragment Ink
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _BLOCK_WAVE
 
             struct Stroke
             {
                 float4 pos : SV_POSITION;
                 half4 color : COLOR0;
+                #if defined(_BLOCK_WAVE)
+                    half3 normal : TEXCOORD0;
+                    float3 worldPos : TEXCOORD1;
+                #endif
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -260,10 +281,20 @@ Shader "VR Trajectory/Illustrated"
                 o.pos.xy += direction * (2 * width / _ScreenParams.xy) * o.pos.w;
                 o.color = _Ink;
                 if (style == 3) o.color.rgb += half3(0.035h, 0.018h, 0.013h);
+                #if defined(_BLOCK_WAVE)
+                    o.normal = UnityObjectToWorldNormal(v.normal);
+                    o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                #endif
                 return o;
             }
 
-            half4 Ink(Stroke i) : SV_Target { return i.color; }
+            half4 Ink(Stroke i) : SV_Target
+            {
+                #if defined(_BLOCK_WAVE)
+                    WaveCut(i.worldPos, normalize(i.normal), WaveSide());
+                #endif
+                return i.color;
+            }
             ENDCG
         }
         Pass

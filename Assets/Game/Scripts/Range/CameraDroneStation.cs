@@ -1,26 +1,33 @@
 using UnityEngine;
 
-// A camera drone the left hand flies and parks while the shot plays.
+// A camera drone the left hand can fly at any moment: before the shot, while steering it and while it plays.
+// It is a way to look, so it is never recorded and stays where it was left.
 public class CameraDroneStation : RangeStation
 {
     public RangeMonitor monitor;
     public Transform drone;
-    public HandFlight flight = new HandFlight();
+    public HandFlight flight;
 
-    public override void Clear()
+    private void OnEnable()
     {
-        monitor.TurnOff(); // the drone stays parked where the player left it
-        flight.Park(drone);
+        flight.Park(drone.position, drone.eulerAngles.y);
     }
 
     public override void Live(float delta)
     {
-        if (!monitor.On)
-        {
-            monitor.TurnOn();
-        }
-        flight.Fly(range, drone, delta);
-        monitor.feed.transform.localRotation = Quaternion.Euler(flight.Pitch, 0f, 0f);
-        monitor.caption.text = range.left.grip ? "Drone flying" : "Drone parked";
+        flight.Fly(range, delta);
+        drone.SetPositionAndRotation(flight.Position, flight.Lean);
+        monitor.feed.transform.rotation = flight.View; // the camera hangs level under the leaning drone
+        monitor.caption.text = flight.Holding ? "LIVE  Drone flying" : "LIVE  Drone hovering";
+    }
+
+    private void LateUpdate()
+    {
+        flight.ShowStick(range, true);
+    }
+
+    public override string Tip()
+    {
+        return flight.Holding ? "Push to fly, twist to turn\nLet go to stop" : "Grip: grab the drone";
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class MenuLevelController : MonoBehaviour
 {
@@ -39,6 +40,20 @@ public class MenuLevelController : MonoBehaviour
         //
         chosenLevel = null;
         Debug.Log("menu level has beem setup");
+    }
+
+    // Call this before the menu level is hidden. A commission that is held is not in the menu but at the top of the scene,
+    // so without this it would stay in the hand for the whole level.
+    public void PutCommissionsBack()
+    {
+        foreach (GameObject comision in commisions)
+        {
+            XRGrabInteractable grab = comision.GetComponent<XRGrabInteractable>();
+            if (grab != null && grab.isSelected)
+            {
+                grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)grab);
+            }
+        }
     }
 
     public void ActivatedCommissionBox()

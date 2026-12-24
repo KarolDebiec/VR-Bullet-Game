@@ -48,6 +48,7 @@ public class GameController : MonoBehaviour
     public AudioClip nobulletsClip;
 
     public GameObject environmentHolder;
+    public LevelChange levelChange; // without one, levels are swapped after a short wait
 
 
     public PistolController pistolController;
@@ -126,7 +127,7 @@ public class GameController : MonoBehaviour
                 }
                 else if (waitForLevel)
                 {
-                    LoadMenuLevel();
+                    LeaveLevel();
                     waitForLevel = false;
                 }
             }
@@ -262,6 +263,16 @@ public class GameController : MonoBehaviour
 
     public void LoadLevel(GameObject level)// this and loadmenulevel is to be changed
     {
+        if (levelChange != null)
+        {
+            if (levelChange.Play(LoadLevel2))
+            {
+                levelToLoad = level;
+                hasPlayerWonLevel = false;
+                menuLevel.GetComponent<LevelController>().StartDisappearing();
+            }
+            return;
+        }
         levelToLoad = level;
         wait = true;
         waitForMenuLevel = true;
@@ -275,11 +286,25 @@ public class GameController : MonoBehaviour
         bulletsAmount = maxBulletsAmount;
         pistolController.ResetPistol();
         canShootMode = true;
+        menuLevel.GetComponent<MenuLevelController>().PutCommissionsBack();
         menuLevel.SetActive(false);
         hasPlayerWonLevel = false;
         playerController.ControllersToPistol();
         activeLevel = Instantiate(levelToLoad);
         activeLevel.transform.parent = environmentHolder.transform;
+    }
+
+    // Back to the menu, with the change of level around it.
+    public void LeaveLevel()
+    {
+        if (levelChange == null)
+        {
+            LoadMenuLevel();
+        }
+        else
+        {
+            levelChange.Play(LoadMenuLevel);
+        }
     }
 
     public void LoadMenuLevel()
@@ -288,7 +313,11 @@ public class GameController : MonoBehaviour
         playerController.ControllersToHands();
         canShootMode = false;
         hasPlayerWonLevel = false;
-        Destroy(activeLevel);
+        if (activeLevel != null)
+        {
+            activeLevel.SetActive(false); // gives the sky back before the menu sets its own
+            Destroy(activeLevel);
+        }
         menuLevel.SetActive(true);
         menuLevel.GetComponent<MenuLevelController>().SetupMenuLevel();
         menuLevel.GetComponent<LevelController>().StartShowing();

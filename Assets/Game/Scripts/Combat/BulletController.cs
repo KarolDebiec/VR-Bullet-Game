@@ -27,7 +27,9 @@ public class BulletController : MonoBehaviour
     public GameController gameController;
 
     public GameObject dotsContainer;
-    public GameObject dot;
+    public BulletTrack track; // draws the path while it is being recorded
+    private BulletTrack drawnTrack;
+    private float age;
 
     public GameObject rightController;
 
@@ -46,6 +48,8 @@ public class BulletController : MonoBehaviour
         // setup origin
         bulletPositions.Add(gameObject.transform.position);
         bulletRotations.Add(gameObject.transform.localRotation);
+        drawnTrack = Instantiate(track, dotsContainer.transform);
+        drawnTrack.Add(transform.position, age);
     }
 
     // Update is called once per frame
@@ -60,14 +64,14 @@ public class BulletController : MonoBehaviour
             transform.Translate(Vector3.forward * speed * Time.deltaTime);
 
 
+            age += Time.deltaTime;
+            drawnTrack.Add(transform.position, age);
             time += Time.deltaTime;
             if (time > trackingRate)
             {
                 time = 0;
                 bulletPositions.Add(gameObject.transform.position);
                 bulletRotations.Add(gameObject.transform.localRotation);
-                GameObject dotty = Instantiate(dot, gameObject.transform.position, Quaternion.identity);
-                dotty.transform.parent = dotsContainer.transform;
             }
 
             // Create a ray that points downwards from the origin of the object

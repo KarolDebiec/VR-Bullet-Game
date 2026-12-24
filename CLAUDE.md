@@ -23,10 +23,11 @@ CartAway is often open at the same time and shares both MCP servers with this pr
 | `Cinnabar` (`Lynx`, `Vesper`) | `Cinnabar` | `forge.py` |
 | `VisibleShot` | `VisibleShotArt` | `kit.py` |
 | `Targets` (`Blank`, `Fedora`, `Cat`, `Robot`, `Drone`, `Raven`) | `Targets` | `targets.py` |
+| `Menu` (`Menu` = office props, `Glove` = both hands) | `Menu` | `menu.py` |
 
 `D:/Gamedev/Assety/CartAway` belongs to the other project.
 
 1. Edit the `.blend` in the source folder. The build scripts regenerate the `.blend` and `.fbx`, so check whether a change belongs in the script.
-2. Export the FBX next to the `.blend`, using the export code already in that folder's build script. The scripts differ in axis handling and animation settings. `kit.py` also flips vertex X/Y and clears materials after saving the `.blend` and before exporting: repeat that for `VisibleShot`, and never save the `.blend` afterwards. `targets.py` keeps smooth normals: its material needs `_Facets` and `_InkDepth` on. It also exports a rig with one NLA track per clip (Idle, a move clip, Hit). Each target prefab holds that FBX as a child named `Model`; the tag and hit box stay on the prefab root.
+2. Export the FBX next to the `.blend`, using the export code already in that folder's build script. The scripts differ in axis handling and animation settings. `kit.py` also flips vertex X/Y and clears materials after saving the `.blend` and before exporting: repeat that for `VisibleShot`, and never save the `.blend` afterwards. `targets.py` keeps smooth normals: its material needs `_Facets` and `_InkDepth` on. It also exports a rig with one NLA track per clip (Idle, a move clip, Hit). Each target prefab holds that FBX as a child named `Model`; the tag and hit box stay on the prefab root. `menu.py` writes the props with Unity's axes baked in; the gloves are not baked, so in `XRRig.prefab` they sit under `Glove Left`/`Glove Right` as `Mesh`, turned (270, 180, 0), with the blend shapes Grip and Trigger.
 3. Copy the FBX over the existing one in the Unity folder. Keep its name and `.meta` so the GUID, import settings, and prefab references survive.
 4. Refresh through Unity MCP, check the Console, and check the affected prefabs or scene.

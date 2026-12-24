@@ -21,12 +21,18 @@ public class HandleStation : RangeStation
 
     public override void Clear()
     {
-        turns.Clear();
         angle = 0f;
         goal = 0f;
         holding = false;
         Turn(Quaternion.identity);
         miniatureBullet.gameObject.SetActive(false);
+    }
+
+    public override void Begin()
+    {
+        base.Begin();
+        turns.Clear();
+        turns.Add(0f, Vector3.zero, Quaternion.identity);
     }
 
     public override void Rehearse(float time, float delta)
@@ -40,7 +46,13 @@ public class HandleStation : RangeStation
         holding = range.left.grip;
         if (range.left.grip)
         {
+            float before = goal;
             goal = heldGoal + Mathf.Round(Mathf.DeltaAngle(heldRoll, roll) * twist / 90f) * 90f;
+            if (goal != before)
+            {
+                range.MainShot.track.Mark();
+                range.Buzz(true, 0.6f, 0.06f);
+            }
         }
         angle = Mathf.MoveTowards(angle, goal, turnSpeed * delta);
         Quaternion turned = Quaternion.Euler(0f, 0f, angle);
@@ -50,21 +62,22 @@ public class HandleStation : RangeStation
 
     public override void Replay(float time)
     {
-        if (turns.Empty)
-        {
-            return;
-        }
         Vector3 position;
         Quaternion turned;
         turns.Read(time, out position, out turned);
         Turn(turned);
     }
 
+    public override string Tip()
+    {
+        return range.Phase == RangePhase.Recording ? "Hold the grip and twist" : "";
+    }
+
     private void LateUpdate()
     {
         miniature.position = range.LeftHand.position + miniatureOffset;
         RangeShot shot = range.MainShot;
-        bool visible = shot != null && !shot.done && range.phase != ShootingRange.Phase.Ready;
+        bool visible = shot != null && !shot.done && range.Phase != RangePhase.Ready;
         miniatureBullet.gameObject.SetActive(visible);
         if (visible)
         {

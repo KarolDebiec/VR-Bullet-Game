@@ -50,19 +50,16 @@ public class RangeTrack
 public class RangeShot
 {
     public readonly RangeTrack path = new RangeTrack();
-    public bool leftHand;
-    public Transform hand; // empty for a split branch, which keeps its direction
     public RangeShot parent; // the bullet a branch split off from
     public Vector3 position;
     public Quaternion rotation;
     public float distanceLeft;
-    public float nextDot;
+    public float flown; // metres the real bullet has covered
     public bool flying;
 
     public GameObject bullet;
-    public LineController line;
+    public BulletTrack track;
     public bool done;
     public bool stopped; // it hit something before the end of its path
     public Collider target; // what it hit, if that was a target
-    public float hitTime;
 }

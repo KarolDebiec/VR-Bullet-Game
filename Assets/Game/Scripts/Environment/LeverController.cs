@@ -12,9 +12,10 @@ public class LeverController : MonoBehaviour
     */
     public GameObject target;
     public GameObject targetRightHand;
-    public Vector3 targetPosition;
-    public Vector3 diffRotation;
     public float LeverBound;
+    public float maxAngle = 60f;
+    public bool oneWay = false; // only towards the left side of its base
+    public float returnSpeed = 240f; // degrees per second, once it is let go
     //public float MaxRotationBound;
     //public float MinRotationBound;
     public bool tracking = false;
@@ -24,10 +25,11 @@ public class LeverController : MonoBehaviour
     {
         if (tracking)
         {
-            targetPosition = new Vector3(target.transform.position.x, target.transform.position.y, gameObject.transform.position.z);
-            gameObject.transform.LookAt(targetPosition, Vector3.up);
-            gameObject.transform.eulerAngles = gameObject.transform.eulerAngles - diffRotation;
-            if (gameObject.transform.localRotation.z > LeverBound)
+            // measured in the base of the lever, so it works whichever way the base is turned
+            Vector3 hand = transform.parent.InverseTransformPoint(target.transform.position) - transform.localPosition;
+            float angle = Mathf.Clamp(Mathf.Atan2(-hand.x, hand.y) * Mathf.Rad2Deg, oneWay ? 0f : -maxAngle, maxAngle);
+            transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+            if (Mathf.Abs(gameObject.transform.localRotation.z) > LeverBound)
             {
                 //Debug.Log("lever przekrecilo");
                 ResetPosition();
@@ -35,6 +37,10 @@ public class LeverController : MonoBehaviour
                 chooseBoxController.PulledLever();
                 tracking = false;
             }
+        }
+        else
+        {
+            transform.localRotation = Quaternion.RotateTowards(transform.localRotation, Quaternion.identity, returnSpeed * Time.deltaTime);
         }
     }
 

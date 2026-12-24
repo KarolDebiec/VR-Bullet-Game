@@ -30,11 +30,16 @@ public class ChooseBoxController : MonoBehaviour
     private void OnDisable()// leaving the menu gives no exit events
     {
         commissionsInside.Clear();
+        Chosen = null;
     }
+
+    // The contract the lever would start, if there is one.
+    public CommissionCard Chosen { get; private set; }
 
     private void ChooseLast()
     {
         int count = commissionsInside.Count;
+        Chosen = count > 0 ? commissionsInside[count - 1].GetComponent<CommissionCard>() : null;
         menuLevelController.chosenLevel = count > 0 ? commissionsInside[count - 1].commissionLevel : null;
     }
 
