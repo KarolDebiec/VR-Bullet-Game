@@ -14,7 +14,7 @@ public class LeversStation : RangeStation
     {
         foreach (RangeControl handle in handles)
         {
-            handle.Prepare(MakeGhost(handle.prop));
+            handle.Prepare(handle.prop != null ? MakeGhost(handle.prop) : null);
         }
     }
 
@@ -48,8 +48,11 @@ public class LeversStation : RangeStation
         {
             handle.StartRecording();
         }
-        timeline.Clear();
-        Draw(0f);
+        if (timeline != null)
+        {
+            timeline.Clear();
+            Draw(0f);
+        }
     }
 
     public override void Rehearse(float time, float delta)
@@ -64,7 +67,10 @@ public class LeversStation : RangeStation
         {
             handle.Record(time);
         }
-        Draw(time);
+        if (timeline != null)
+        {
+            Draw(time);
+        }
     }
 
     private void Draw(float time)
@@ -95,7 +101,10 @@ public class LeversStation : RangeStation
         {
             handle.Replay(time);
         }
-        timeline.Now(time);
+        if (timeline != null)
+        {
+            timeline.Now(time);
+        }
     }
 
     private void Move(float delta)

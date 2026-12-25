@@ -11,6 +11,7 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 public class ArchiveDrawer : MonoBehaviour
 {
     public MenuLevelController menu;
+    public ContractDesk desk;
     public LevelChange change;
     public Transform drawer;
     public XRSimpleInteractable handle;
@@ -35,14 +36,12 @@ public class ArchiveDrawer : MonoBehaviour
     private const float FolderIsOut = 0.55f; // the drawer does not shut without its folders
     private static readonly XRNode[] nodes = { XRNode.LeftHand, XRNode.RightHand };
 
-    private readonly List<CommissionCard> contracts = new List<CommissionCard>();
     private readonly List<CommissionCard> toFile = new List<CommissionCard>();
     private readonly Dictionary<ArchiveFolder, bool> taken = new Dictionary<ArchiveFolder, bool>(); // in a hand, and whether it left the drawer
     private string headingUsual;
     private Vector3 shut;
     private ArchiveFolder reading;
     private ArchiveFolder chosen;
-    private bool openedBefore;
     private bool pulling;
     private bool wide; // where the drawer goes when it is let go
     private float amount; // 0 shut, 1 open
@@ -63,13 +62,6 @@ public class ArchiveDrawer : MonoBehaviour
         {
             folder.Prepare(drawer);
         }
-        foreach (CommissionCard contract in menu.commissionHolder.GetComponentsInChildren<CommissionCard>(true))
-        {
-            if (contract.number > 0)
-            {
-                contracts.Add(contract);
-            }
-        }
     }
 
     private void OnEnable()
@@ -82,20 +74,22 @@ public class ArchiveDrawer : MonoBehaviour
         taken.Clear();
         toFile.Clear();
         pause = filingPause;
-        foreach (CommissionCard contract in contracts)
+        foreach (CommissionCard contract in desk.Cards.ToArray())
         {
             bool done = JobRecord.IsDone(contract.number);
-            if (done && !contract.Filed && openedBefore)
+            if (done && !contract.Filed)
             {
                 toFile.Add(contract); // just finished: the player sees where it goes
             }
-            else if (done != contract.Filed)
+            else if (!done && contract.Filed)
             {
-                contract.File(done ? FolderOf(contract.number) : null, null);
-                contract.gameObject.SetActive(true); // it finds its place, and hides itself in a shut folder
+                desk.ThrowAway(contract);
             }
         }
-        openedBefore = true;
+        if (toFile.Count == 0)
+        {
+            desk.Fill();
+        }
         CoverDesk();
         MoveDrawer();
         foreach (ArchiveFolder folder in folders)
@@ -126,12 +120,7 @@ public class ArchiveDrawer : MonoBehaviour
         }
         done -= toFile.Count;
         sign.text = "<b>ARCHIVE</b>   " + done + " of " + JobRecord.Jobs + " done";
-        bool anyLeft = false;
-        foreach (CommissionCard contract in contracts)
-        {
-            anyLeft |= !contract.Filed;
-        }
-        heading.text = anyLeft ? headingUsual : headingAllDone;
+        heading.text = done < JobRecord.Jobs ? headingUsual : headingAllDone;
         foreach (ArchiveFolder folder in folders)
         {
             folder.Count();
@@ -173,12 +162,26 @@ public class ArchiveDrawer : MonoBehaviour
         }
         if (reading != null && reading.ShowsContracts)
         {
-            foreach (CommissionCard contract in contracts)
+            Lay(reading);
+        }
+    }
+
+    // The finished contracts of this folder. New ones are made one at a time, so opening it never makes the picture stop.
+    private void Lay(ArchiveFolder folder)
+    {
+        for (int number = folder.first; number < folder.first + ArchiveFolder.Size; number++)
+        {
+            CommissionCard contract = JobRecord.IsDone(number) ? desk.Find(number) : null;
+            if (contract == null && JobRecord.IsDone(number))
             {
-                if (contract.Filed && reading.Contains(contract.number) && !contract.gameObject.activeSelf)
-                {
-                    contract.gameObject.SetActive(true);
-                }
+                contract = desk.Make(number);
+                contract.File(folder, null);
+                contract.PutInPlace();
+                return;
+            }
+            if (contract != null && contract.Filed && !contract.gameObject.activeSelf)
+            {
+                contract.gameObject.SetActive(true);
             }
         }
     }
@@ -199,6 +202,8 @@ public class ArchiveDrawer : MonoBehaviour
             contract.File(FolderOf(contract.number), mouth);
         }
         toFile.Clear();
+        desk.Fill();
+        CoverDesk();
         Count();
     }
 
@@ -328,7 +333,7 @@ public class ArchiveDrawer : MonoBehaviour
 
     private void CoverDesk()
     {
-        foreach (CommissionCard contract in contracts)
+        foreach (CommissionCard contract in desk.Cards)
         {
             contract.Covered = reading != null && Vector3.Distance(contract.Home, rest.position) < restArea;
         }

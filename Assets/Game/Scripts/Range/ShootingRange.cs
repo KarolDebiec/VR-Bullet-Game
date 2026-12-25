@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -69,19 +69,13 @@ public class ShootingRange : RangeRoom
         KeepHands();
     }
 
-    // ---------------------------------------------------------------- the board
-
-    // Each pistol has its own line of work, so the board follows both.
-    private string DualStatus()
+    public override IEnumerable<Transform> AroundPlayer()
     {
-        float gap = Mathf.Abs(leftTake.hitMoment - rightTake.hitMoment);
-        if (leftTake.result != "" && rightTake.result != "" && gap < 2f)
+        foreach (Transform item in base.AroundPlayer())
         {
-            return "Both hit, " + gap.ToString("0.00", CultureInfo.InvariantCulture) + " s apart";
+            yield return item;
         }
-        string leftStatus = leftTake.Status();
-        string rightStatus = rightTake.Status();
-        return "Left: " + (leftStatus == "" ? "ready" : leftStatus) + "  |  Right: " + (rightStatus == "" ? "ready" : rightStatus);
+        yield return menuButton.transform.parent;
     }
 
     // ---------------------------------------------------------------- choosing a mechanic

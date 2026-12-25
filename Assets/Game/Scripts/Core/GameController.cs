@@ -314,6 +314,7 @@ public class GameController : MonoBehaviour
     public void LoadMenuLevel()
     {
         ResetShooting();
+        levelToLoad = null; // so it can be unloaded
         playerController.ControllersToHands();
         canShootMode = false;
         hasPlayerWonLevel = false;

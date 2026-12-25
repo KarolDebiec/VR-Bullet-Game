@@ -14,6 +14,8 @@ public class ContractMachine : MonoBehaviour
     public Material lampOff;
     public Material lampOn;
     public GameObject leverHint;
+    public MeshFilter figure; // for the numbered contracts, which have none of their own
+    public Vector2 figureSize = new Vector2(0.26f, 0.23f);
 
     private CommissionCard shown;
 
@@ -53,9 +55,25 @@ public class ContractMachine : MonoBehaviour
 
     private void ShowFigure(bool visible)
     {
-        if (shown != null && shown.figure != null)
+        if (shown == null)
+        {
+            return;
+        }
+        if (shown.figure != null)
         {
             shown.figure.SetActive(visible);
+        }
+        else if (figure != null && shown.Entry != null)
+        {
+            Bounds bounds = shown.Entry.figure.bounds;
+            float scale = Mathf.Min(figureSize.x / bounds.size.x, figureSize.y / bounds.size.y);
+            Quaternion turn = Quaternion.Euler(0f, shown.Entry.turned ? 180f : 0f, 0f);
+            figure.sharedMesh = shown.Entry.figure;
+            figure.GetComponent<Renderer>().sharedMaterial = shown.Entry.paint;
+            figure.transform.localRotation = turn;
+            figure.transform.localPosition = turn * -bounds.center * scale;
+            figure.transform.localScale = Vector3.one * scale;
+            figure.gameObject.SetActive(visible);
         }
     }
 }

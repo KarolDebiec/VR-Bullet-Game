@@ -35,9 +35,14 @@ public class WorldsStation : RangeStation
     private float radius;
 
     public bool Changing { get; private set; }
+    public int Shown { get { return Mathf.Max(0, shown); } } // 0 is the light one
 
     private void Awake()
     {
+        foreach (StageSet set in GetComponentsInChildren<StageSet>(true))
+        {
+            set.Merge(); // before anything here is counted
+        }
         view = Camera.main;
         lightSky = view.backgroundColor;
         domeBlock = new MaterialPropertyBlock();
@@ -196,7 +201,7 @@ public class WorldsStation : RangeStation
         {
             return;
         }
-        float speed = range.Phase == RangePhase.Playback ? Mathf.Max(1f, RangeTake.SpeedOf(this) * 0.4f) : 1f;
+        float speed = range.Phase == RangePhase.Playback ? Mathf.Max(1f, RangeTake.SpeedOf(range.Station) * 0.4f) : 1f;
         radius += waveSpeed * speed * Time.deltaTime;
         if (radius >= waveReach || !BlockWave.IsRunBy(this))
         {

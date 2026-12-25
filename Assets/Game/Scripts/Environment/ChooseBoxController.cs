@@ -39,9 +39,9 @@ public class ChooseBoxController : MonoBehaviour
     private void ChooseLast()
     {
         int count = commissionsInside.Count;
-        Chosen = count > 0 ? commissionsInside[count - 1].GetComponent<CommissionCard>() : null;
-        menuLevelController.chosenLevel = count > 0 ? commissionsInside[count - 1].commissionLevel : null;
-        menuLevelController.chosenNumber = Chosen != null ? Chosen.number : 0;
+        CommissionScript last = count > 0 ? commissionsInside[count - 1] : null;
+        Chosen = last != null ? last.GetComponent<CommissionCard>() : null;
+        menuLevelController.Choose(last != null ? last.commissionLevel : null, last != null ? last.levelPath : null, Chosen != null ? Chosen.number : 0);
     }
 
     public void PulledLever()

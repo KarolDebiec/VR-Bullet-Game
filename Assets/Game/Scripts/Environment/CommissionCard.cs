@@ -14,6 +14,19 @@ public class CommissionCard : MonoBehaviour
     public TextMeshPro stamp;
     public ChooseBoxController box;
     public Transform slot; // where it sits in the machine
+    [Header("Only on contracts from the book")]
+    public TextMeshPro titleText;
+    public TextMeshPro numberText;
+    public MeshFilter portrait;
+    public Vector2 portraitSize = new Vector2(0.15f, 0.125f);
+    public Vector3 portraitPlace = new Vector3(0f, 0.009f, 0.034f);
+    public Renderer folderLook;
+    public Material blackFolder; // for the last chapter
+    public Color blackWords = Color.white;
+    public string leafHint = "Trigger: next";
+    [HideInInspector] public ContractDesk desk;
+
+    [Header("How it moves")]
     public float deskSize = 1f; // smaller where many lie next to each other, in a hand it is always full size
     public float glideTime = 0.3f;
     public float filingTime = 0.9f;
@@ -30,8 +43,10 @@ public class CommissionCard : MonoBehaviour
     private Quaternion fromTurn = Quaternion.identity;
     private float fromSize;
     private bool inserted;
+    private bool wasHeld;
     private float glide = 1f;
 
+    public ContractBook.Entry Entry { get; private set; }
     public bool Filed { get { return folder != null; } }
     public bool Done { get { return JobRecord.IsDone(number); } }
     public bool Approved { get; private set; } // the lever was pulled
@@ -44,6 +59,50 @@ public class CommissionCard : MonoBehaviour
         body = GetComponent<Collider>();
         home = transform.position;
         homeTurn = transform.rotation;
+        grab.activated.AddListener(_ => Leaf());
+    }
+
+    // Another contract from the same pile.
+    private void Leaf()
+    {
+        if (desk != null && !inserted && desk.Leaf(this))
+        {
+            transform.localScale = Vector3.one * 0.85f; // it grows back at once, so the hand sees that something happened
+            desk.menu.Buzz(grab);
+        }
+    }
+
+    // Makes this the contract from the book.
+    public void Show(ContractBook.Entry entry)
+    {
+        Entry = entry;
+        number = entry.number;
+        title = entry.title;
+        brief = entry.brief;
+        name = entry.number.ToString("000") + " - " + entry.title;
+        GetComponent<CommissionScript>().levelPath = entry.level;
+        titleText.text = entry.title;
+        numberText.text = "No. " + entry.number;
+        if (ContractBook.ChapterOf(number) == desk.book.chapters.Length - 1)
+        {
+            folderLook.sharedMaterial = blackFolder;
+            titleText.color = numberText.color = stamp.color = blackWords;
+        }
+        // pressed flat, as large as the space on the folder allows
+        Bounds bounds = entry.figure.bounds;
+        float scale = Mathf.Min(portraitSize.x / bounds.size.x, portraitSize.y / bounds.size.y);
+        Transform picture = portrait.transform;
+        portrait.sharedMesh = entry.figure;
+        portrait.GetComponent<Renderer>().sharedMaterial = entry.paint;
+        picture.localScale = new Vector3(scale, scale, 0.010f / bounds.size.z);
+        picture.localRotation = Quaternion.LookRotation(entry.turned ? Vector3.up : Vector3.down, Vector3.forward);
+        picture.localPosition = portraitPlace - picture.localRotation * Vector3.Scale(bounds.center, picture.localScale);
+        ShowStamp(false);
+    }
+
+    private void ShowStamp(bool held)
+    {
+        stamp.text = Done ? "DONE" : held && desk != null && desk.CanLeaf(this) ? leafHint : "";
     }
 
     private void OnEnable()
@@ -52,7 +111,7 @@ public class CommissionCard : MonoBehaviour
         filing = null;
         glide = 1f;
         Approved = false;
-        stamp.text = Done ? "DONE" : "";
+        ShowStamp(false);
         Place(1f);
     }
 
@@ -65,6 +124,13 @@ public class CommissionCard : MonoBehaviour
             filing = mouth;
             SetOut();
         }
+    }
+
+    // Straight to where it belongs, without the way there.
+    public void PutInPlace()
+    {
+        glide = 1f;
+        Place(1f);
     }
 
     public void Approve()
@@ -86,6 +152,14 @@ public class CommissionCard : MonoBehaviour
     {
         bool held = grab.isSelected;
         bool chosen = box.Chosen == this;
+        if (held != wasHeld)
+        {
+            wasHeld = held;
+            if (!Approved)
+            {
+                ShowStamp(held);
+            }
+        }
         if (held || chosen != inserted)
         {
             inserted = chosen;

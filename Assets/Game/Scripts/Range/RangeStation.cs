@@ -19,6 +19,8 @@ public class RangeStation : MonoBehaviour
     public float flightRange; // how far the bullet gets, in metres. 0 is as far as in the levels
     public bool dualShots;
     public bool splitsOnRelease;
+    public bool splitsOnGrip; // with the right grip, and the recording goes on
+    public string wonWords = ""; // what the board says when everything is hit, if it is something special
     public bool fliesStraight; // the right hand only aims, something else bends the shot
 
     public Vector3 tipOffset = new Vector3(0f, 0.17f, 0f); // from the left hand
@@ -54,8 +56,17 @@ public class RangeStation : MonoBehaviour
     // Put everything where the recording had it at this time.
     public virtual void Replay(float time) { }
 
+    // The branches of a split fire like a laser too.
+    public virtual bool BurnsBranches { get { return false; } }
+
     // Whether the real bullet ends at this target, obstacle or protected thing.
     public virtual bool Stops(Collider other) { return true; }
+
+    // A target or something protected was just hit.
+    public virtual void Struck(Collider item, RangeTake take) { }
+
+    // It stands there again, ready for another shot.
+    public virtual void Restored(Collider item) { }
 
     // The real bullet is done. Take still counts what is struck now.
     public virtual void Finish(RangeTake take) { }
@@ -79,6 +90,10 @@ public class RangeStation : MonoBehaviour
 
     public virtual string Report(int hit, int targets)
     {
+        if (hit >= targets && wonWords != "")
+        {
+            return wonWords;
+        }
         if (dualShots || targets == 1)
         {
             return hit > 0 ? "Target hit" : "Missed";

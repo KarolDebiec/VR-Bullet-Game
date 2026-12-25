@@ -27,6 +27,7 @@ public class LaserStation : TimeStation
     private bool charging;
     private float glow;
 
+    public override bool BurnsBranches { get { return chargesItself; } }
     public float EnergyLeft { get { return left; } }
     public bool Charging { get { return charging; } }
 
@@ -45,7 +46,7 @@ public class LaserStation : TimeStation
         {
             SetGlow(Mathf.MoveTowards(glow, afterglow, delta / glowTime));
         }
-        if (!steals)
+        if (!steals && !chargesItself)
         {
             float shown = range.Phase == RangePhase.Ready ? energy : left;
             ShowStock(shown, shown.ToString("0.0", CultureInfo.InvariantCulture) + " m");
@@ -109,29 +110,15 @@ public class LaserStation : TimeStation
     public override void Finish(RangeTake take)
     {
         base.Finish(take);
-        RangeShot shot = take.Shot;
         bool any = false;
         foreach (Piece piece in pieces)
         {
-            any |= piece.from < shot.ended;
-            Vector3 before;
-            Quaternion turn;
-            shot.path.Read(piece.from, out before, out turn);
-            for (float time = piece.from; time < Mathf.Min(piece.to, shot.ended);)
-            {
-                time = Mathf.Min(time + 0.02f, Mathf.Min(piece.to, shot.ended));
-                Vector3 next;
-                shot.path.Read(time, out next, out turn);
-                int count = Physics.OverlapCapsuleNonAlloc(before, next, thickness, touched, Physics.AllLayers, QueryTriggerInteraction.Collide);
-                for (int i = 0; i < count; i++)
-                {
-                    if (touched[i].CompareTag("Target") || touched[i].CompareTag("Protected"))
-                    {
-                        take.Strike(touched[i], next, turn);
-                    }
-                }
-                before = next;
-            }
+            any |= piece.from < take.Shot.ended;
+            Burn(take, take.Shot, piece.from, piece.to);
+        }
+        for (int i = 1; i < take.Shots.Count && chargesItself; i++)
+        {
+            Burn(take, take.Shots[i], take.Shots[i].path.Start, take.Shots[i].path.End);
         }
         if (any)
         {
@@ -141,12 +128,39 @@ public class LaserStation : TimeStation
         }
     }
 
+    // Hits everything that stands on this piece of the way, as far as the bullet got.
+    private void Burn(RangeTake take, RangeShot shot, float from, float to)
+    {
+        Vector3 before;
+        Quaternion turn;
+        to = Mathf.Min(to, shot.ended);
+        shot.path.Read(from, out before, out turn);
+        for (float time = from; time < to;)
+        {
+            time = Mathf.Min(time + 0.02f, to);
+            Vector3 next;
+            shot.path.Read(time, out next, out turn);
+            int count = Physics.OverlapCapsuleNonAlloc(before, next, thickness, touched, Physics.AllLayers, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < count; i++)
+            {
+                if (touched[i].CompareTag("Target") || touched[i].CompareTag("Protected"))
+                {
+                    take.Strike(touched[i], next, turn);
+                }
+            }
+            before = next;
+        }
+    }
+
     private void SetGlow(float value)
     {
         glow = value;
-        if (range.MainShot != null && range.MainShot.track != null)
+        foreach (RangeShot shot in range.RightTake.Shots)
         {
-            range.MainShot.track.Light(value);
+            if (shot.track != null)
+            {
+                shot.track.Light(value);
+            }
         }
     }
 
@@ -165,6 +179,10 @@ public class LaserStation : TimeStation
         if (steals)
         {
             return base.Tip();
+        }
+        if (chargesItself)
+        {
+            return "";
         }
         return range.Phase == RangePhase.Ready ? "Trigger: charge the path\nwhile you draw it"
             : range.Phase != RangePhase.Recording ? ""

@@ -17,7 +17,7 @@ public class RangeControl : MonoBehaviour
     public float springTime = 1.5f; // how long it takes to go all the way back
 
     [Header("What it moves")]
-    public Transform prop;
+    public Transform prop; // none when it only lets something go, see RangeMover
     public Vector3 propMove;
     public Vector3 propTurn;
 
@@ -39,8 +39,11 @@ public class RangeControl : MonoBehaviour
         ghost = propGhost;
         handleHome = handle.localPosition;
         handleTurn = handle.localRotation;
-        propHome = prop.localPosition;
-        propHomeTurn = prop.localRotation;
+        if (prop != null)
+        {
+            propHome = prop.localPosition;
+            propHomeTurn = prop.localRotation;
+        }
         unlit = new Material[lit.Length];
         for (int i = 0; i < lit.Length; i++)
         {
@@ -129,8 +132,11 @@ public class RangeControl : MonoBehaviour
 
     private void Place(Transform item)
     {
-        item.localPosition = propHome + propMove * value;
-        item.localRotation = propHomeTurn * Quaternion.Euler(propTurn * value);
+        if (item != null)
+        {
+            item.localPosition = propHome + propMove * value;
+            item.localRotation = propHomeTurn * Quaternion.Euler(propTurn * value);
+        }
     }
 
     public void StartRecording()

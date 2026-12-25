@@ -45,7 +45,8 @@ public class TractorStation : RangeStation
         Vector3 goal = point + emitter.forward * Depth;
         Vector3 way = goal - shot.position;
         float distance = way.magnitude;
-        if (distance <= flightSpeed * delta)
+        float speed = range.Station.flightSpeed;
+        if (distance <= speed * delta)
         {
             shot.position = goal;
             shot.distanceLeft = 0f; // it arrived
@@ -54,7 +55,7 @@ public class TractorStation : RangeStation
         }
         Vector3 heading = shot.rotation * Vector3.forward;
         // close to the dot it has to turn faster, or it would circle around it
-        float needed = 2.2f * flightSpeed * Mathf.Sin(Mathf.Min(Vector3.Angle(heading, way), 90f) * Mathf.Deg2Rad) / distance * Mathf.Rad2Deg;
+        float needed = 2.2f * speed * Mathf.Sin(Mathf.Min(Vector3.Angle(heading, way), 90f) * Mathf.Deg2Rad) / distance * Mathf.Rad2Deg;
         heading = Vector3.RotateTowards(heading, way, Mathf.Max(turnSpeed, needed) * Mathf.Deg2Rad * delta, 0f);
         shot.rotation = Quaternion.LookRotation(heading);
     }
@@ -70,7 +71,7 @@ public class TractorStation : RangeStation
         for (int i = 0; i < count; i++)
         {
             Collider other = hits[i].collider;
-            if (hits[i].distance < closest && (other.CompareTag("Target") || other.CompareTag("Obstacle"))
+            if (hits[i].distance < closest && (other.CompareTag("Target") || other.CompareTag("Obstacle") || other.CompareTag("Protected"))
                 && System.Array.IndexOf(seeThrough, other.transform) < 0)
             {
                 closest = hits[i].distance;

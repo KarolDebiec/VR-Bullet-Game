@@ -43,6 +43,8 @@ public class RangeTake
     public List<RangeShot> Shots { get { return shots; } }
     public Collider Harmed { get; private set; } // something that should not have been hit
     public int TargetsHit { get { return struck.Count - (Harmed != null ? 1 : 0); } }
+    public Vector3 Muzzle { get { return muzzle.position; } }
+    public Quaternion Aim { get { return Heading(); } }
     private RangeStation Station { get { return range.Station; } }
     private float FlightRange { get { return Station.flightRange > 0f ? Station.flightRange : game.maxBulletDistance; } }
 
@@ -57,7 +59,7 @@ public class RangeTake
         switch (phase)
         {
             case RangePhase.Ready:
-                if (pulled)
+                if (pulled && range.CanFire(leftHand))
                 {
                     Fire();
                 }
@@ -74,12 +76,17 @@ public class RangeTake
                 {
                     GetReady();
                 }
-                if (pulled)
+                if (pulled && range.CanFire(leftHand))
                 {
                     Fire();
                 }
                 break;
         }
+    }
+
+    public bool HasStruck(Collider item)
+    {
+        return struck.Contains(item);
     }
 
     public string Status()
@@ -105,6 +112,15 @@ public class RangeTake
             if (animator != null && animator.isActiveAndEnabled)
             {
                 animator.Rebind(); // stand up again
+            }
+            RangeReaction reaction = item != null ? item.GetComponent<RangeReaction>() : null;
+            if (reaction != null)
+            {
+                reaction.Restore();
+            }
+            if (item != null)
+            {
+                Station.Restored(item);
             }
         }
         struck.Clear();
@@ -166,7 +182,7 @@ public class RangeTake
         shot.track = NewTrack();
         shot.track.Add(shot.position, clock);
         shots.Add(shot);
-        if (Station.splitsOnRelease)
+        if (Station.splitsOnRelease || Station.splitsOnGrip)
         {
             for (int i = 0; i < branches.Length; i++)
             {
@@ -212,10 +228,26 @@ public class RangeTake
             shot.bullet.transform.SetPositionAndRotation(shot.position, shot.rotation);
             shot.flying = shot.distanceLeft > 0f;
             pistol.SetDistanceDisplay(shot.distanceLeft / FlightRange);
-            if (Station.splitsOnRelease)
+            if (Station.splitsOnRelease || Station.splitsOnGrip)
             {
                 PreviewSplit(shot);
             }
+            if (Station.splitsOnGrip && range.RightGripDown && shot.flying)
+            {
+                shot.flying = false;
+                Split(shot);
+                Drop(shot.bullet);
+            }
+        }
+        for (int i = 1; i < shots.Count; i++)
+        {
+            RangeShot part = shots[i]; // the split is made and the recording goes on, so show how far they are
+            part.path.Read(clock, out part.position, out part.rotation);
+            if (part.bullet == null)
+            {
+                part.bullet = Object.Instantiate(range.rehearsalBullet, part.position, part.rotation, range.transform);
+            }
+            part.bullet.transform.SetPositionAndRotation(part.position, part.rotation);
         }
         if (!held)
         {
@@ -229,6 +261,7 @@ public class RangeTake
         for (int i = 0; i < branches.Length; i++)
         {
             branches[i].Clear();
+            branches[i].Charge(Station.BurnsBranches);
             Vector3 direction = BranchRotation(shot, i) * Vector3.forward;
             float flight = shot.distanceLeft / Station.flightSpeed;
             for (float time = 0f; time < flight; time += 0.25f)
@@ -271,8 +304,11 @@ public class RangeTake
         }
         phase = RangePhase.Playback;
         clock = 0f;
-        Drop(Shot.bullet);
-        Shot.bullet = null;
+        foreach (RangeShot shot in shots)
+        {
+            Drop(shot.bullet);
+            shot.bullet = null;
+        }
         if (!leftHand)
         {
             Station.Commit();
@@ -427,6 +463,7 @@ public class RangeTake
         bool first = hitMoment != Time.time; // several at once are heard as one
         hitMoment = Time.time;
         SetAnimatorSpeed(other, 1f);
+        Station.Struck(other, this);
         if (other.CompareTag("Protected"))
         {
             Harmed = other;
@@ -444,6 +481,11 @@ public class RangeTake
         if (animator != null)
         {
             animator.SetTrigger("Hit");
+        }
+        RangeReaction reaction = other.GetComponent<RangeReaction>();
+        if (reaction != null)
+        {
+            reaction.React();
         }
     }
 

@@ -5,14 +5,16 @@ using UnityEngine;
 // A screen that shows what a camera in the room sees, for as long as it is switched on.
 public class RangeMonitor : MonoBehaviour
 {
-    public ShootingRange range;
+    public RangeRoom range;
     public Camera feed;
     public Renderer screen;
     public TextMeshPro caption;
     public Transform finder; // the square that follows the bullet on the screen
+    public bool followsLeft; // the bullet of the left pistol
     public int width = 640;
     public int height = 360;
 
+    private static readonly List<RangeMonitor> running = new List<RangeMonitor>();
     private readonly List<Renderer> unseen = new List<Renderer>(); // what stands around the player only costs time here
     private RenderTexture picture;
 
@@ -26,11 +28,21 @@ public class RangeMonitor : MonoBehaviour
 
     private void Start()
     {
-        Transform[] groups = { range.LeftHand.root, range.menuButton.transform.parent, range.titleText.transform.parent };
-        foreach (Transform group in groups)
+        foreach (Transform group in range.AroundPlayer())
         {
             unseen.AddRange(group.GetComponentsInChildren<Renderer>(true));
         }
+        unseen.AddRange(GetComponentsInChildren<Renderer>(true));
+    }
+
+    private void OnEnable()
+    {
+        running.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        running.Remove(this);
     }
 
     private void OnDestroy()
@@ -46,13 +58,14 @@ public class RangeMonitor : MonoBehaviour
     // The bullet is only a few pixels on a screen this size, so mark it.
     private void LateUpdate()
     {
-        if (Time.frameCount % 2 == 0) // half the frames look the same and cost the headset half as much
+        // half the frames look the same and cost the headset half as much, and several screens take turns
+        if (Time.frameCount % Mathf.Max(2, running.Count) == running.IndexOf(this))
         {
             Draw();
         }
-        RangeShot shot = range.MainShot;
-        bool visible = shot != null && !shot.done
-            && (range.Phase == RangePhase.Recording || range.Phase == RangePhase.Playback);
+        RangeTake take = followsLeft ? range.LeftTake : range.RightTake;
+        RangeShot shot = take.Shot;
+        bool visible = shot != null && !shot.done && (take.phase == RangePhase.Recording || take.phase == RangePhase.Playback);
         if (visible)
         {
             Vector3 point = feed.WorldToViewportPoint(shot.position);

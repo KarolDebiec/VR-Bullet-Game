@@ -18,7 +18,8 @@ public class CctvStation : RangeStation
 
     public override void Live(float delta)
     {
-        if (range.LeftTriggerDown)
+        monitor.feed.transform.SetPositionAndRotation(mounts[chosen].position, mounts[chosen].rotation); // it may hang on something that moves
+        if (mounts.Length > 1 && range.LeftTriggerDown)
         {
             Choose((chosen + 1) % mounts.Length);
             range.Buzz(true, 0.3f, 0.04f);
@@ -27,14 +28,14 @@ public class CctvStation : RangeStation
 
     public override string Tip()
     {
-        return "Trigger: next camera";
+        return mounts.Length > 1 ? "Trigger: next camera" : "";
     }
 
     private void Choose(int index)
     {
         chosen = index;
         monitor.feed.transform.SetPositionAndRotation(mounts[index].position, mounts[index].rotation);
-        monitor.caption.text = "LIVE  Camera " + (index + 1) + " of " + mounts.Length;
+        monitor.caption.text = mounts.Length > 1 ? "LIVE  Camera " + (index + 1) + " of " + mounts.Length : "LIVE";
         for (int i = 0; i < lamps.Length; i++)
         {
             lamps[i].sharedMaterial = i == index ? lampOn : lampOff;

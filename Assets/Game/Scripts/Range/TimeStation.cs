@@ -6,10 +6,9 @@ using UnityEngine;
 // Everything that moves in this room has its own clock. The left hand points at one of them: the trigger stops it and keeps
 // the time it would have spent, the grip gives that time to whatever it points at then, which runs twice as fast.
 // The clocks are recorded with the shot, so the real shot sees the same moments again.
-public class TimeStation : RangeStation
+public class TimeStation : MovingStation
 {
     [Header("Time")]
-    public RangeMover[] movers;
     public bool steals = true; // off: things move, but nobody can stop them
     public float capacity = 5f; // seconds the device holds
     public float fast = 2f;
@@ -40,8 +39,6 @@ public class TimeStation : RangeStation
 
     private readonly List<RangeMover> steered = new List<RangeMover>();
     private readonly RangeTrack storedTrack = new RangeTrack();
-    private RangeTrack[] tracks;
-    private float[] rates;
     private Transform[][] images; // of a thing that runs fast, a moment ago
     private MaterialPropertyBlock marked;
     private RangeMover marking;
@@ -50,24 +47,19 @@ public class TimeStation : RangeStation
     private RangeMover held;
     private float stored;
     private Transform head;
-    private bool prepared;
 
     public float Stored { get { return stored; } }
     public RangeMover Aimed { get { return aimed; } }
     public RangeMover Held { get { return held; } }
 
-    private void Prepare()
+    protected override void Prepare()
     {
-        prepared = true;
+        base.Prepare();
         head = Camera.main.transform;
         marked = new MaterialPropertyBlock();
-        tracks = new RangeTrack[movers.Length];
-        rates = new float[movers.Length];
         images = new Transform[movers.Length][];
         for (int i = 0; i < movers.Length; i++)
         {
-            tracks[i] = new RangeTrack();
-            rates[i] = 1f;
             images[i] = new Transform[0];
             if (steals && movers[i].steered)
             {
@@ -83,32 +75,16 @@ public class TimeStation : RangeStation
 
     public override void Clear()
     {
-        if (!prepared)
-        {
-            Prepare();
-        }
+        base.Clear();
         stored = 0f;
         held = null;
-        for (int i = 0; i < movers.Length; i++)
-        {
-            rates[i] = 1f;
-            movers[i].Show(movers[i].waitsForShot ? 0f : ClockOf(i), 1f);
-        }
         ShowState();
-    }
-
-    private float ClockOf(int i)
-    {
-        return movers[i].driver != null ? movers[i].driver.Clock : movers[i].Clock;
     }
 
     // Between shots the room goes on, and the device can be tried out.
     public override void Live(float delta)
     {
-        if (range.Phase == RangePhase.Ready)
-        {
-            Work(delta, false);
-        }
+        base.Live(delta);
         ShowState();
     }
 
@@ -117,11 +93,7 @@ public class TimeStation : RangeStation
         base.Begin();
         stored = 0f;
         storedTrack.Clear();
-        for (int i = 0; i < movers.Length; i++)
-        {
-            tracks[i].Clear();
-        }
-        Write(0f);
+        storedTrack.Add(0f, Vector3.zero, Quaternion.identity);
         if (timeline != null)
         {
             timeline.Clear();
@@ -130,8 +102,8 @@ public class TimeStation : RangeStation
 
     public override void Rehearse(float time, float delta)
     {
-        Work(delta, true);
-        Write(time);
+        base.Rehearse(time, delta);
+        storedTrack.Add(time, new Vector3(stored, 0f, 0f), Quaternion.identity);
         if (timeline != null)
         {
             for (int i = 0; i < steered.Count; i++)
@@ -144,15 +116,6 @@ public class TimeStation : RangeStation
         }
     }
 
-    private void Write(float time)
-    {
-        for (int i = 0; i < movers.Length; i++)
-        {
-            tracks[i].Add(time, new Vector3(movers[i].Clock, rates[i], 0f), Quaternion.identity);
-        }
-        storedTrack.Add(time, new Vector3(stored, 0f, 0f), Quaternion.identity);
-    }
-
     public override void Commit()
     {
         base.Commit();
@@ -162,14 +125,9 @@ public class TimeStation : RangeStation
 
     public override void Replay(float time)
     {
+        base.Replay(time);
         Vector3 value;
         Quaternion none;
-        for (int i = 0; i < movers.Length; i++)
-        {
-            tracks[i].Read(time, out value, out none);
-            rates[i] = value.y;
-            movers[i].Show(value.x, value.y * RangeTake.SpeedOf(this));
-        }
         storedTrack.Read(time, out value, out none);
         stored = value.x;
         if (timeline != null)
@@ -178,41 +136,14 @@ public class TimeStation : RangeStation
         }
     }
 
-    // The shot is over and everything stays as it was at that moment.
-    public override void Finish(RangeTake take)
-    {
-        for (int i = 0; i < movers.Length; i++)
-        {
-            movers[i].Show(movers[i].Clock, 0f);
-        }
-    }
-
     // ---------------------------------------------------------------- the left hand
 
-    private void Work(float delta, bool recording)
+    protected override void Steer(float delta, bool recording)
     {
-        for (int i = 0; i < movers.Length; i++)
-        {
-            rates[i] = movers[i].waitsForShot && !recording ? 0f : 1f;
-        }
         if (steals)
         {
             Aim();
             Take(delta, recording);
-        }
-        for (int i = 0; i < movers.Length; i++)
-        {
-            RangeMover item = movers[i];
-            if (item.driver != null)
-            {
-                int other = System.Array.IndexOf(movers, item.driver); // stands before it in the list
-                rates[i] = rates[other];
-                item.Show(item.driver.Clock, rates[i]);
-            }
-            else
-            {
-                item.Show(item.Clock + rates[i] * delta, item.waitsForShot && !recording ? 1f : rates[i]);
-            }
         }
     }
 

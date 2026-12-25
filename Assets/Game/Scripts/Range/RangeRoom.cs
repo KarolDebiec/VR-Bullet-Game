@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.XR;
@@ -42,21 +44,25 @@ public abstract class RangeRoom : MonoBehaviour
     protected Transform rightHand;
     protected RangeHand lastLeft;
     protected RangeHand lastRight;
+    protected readonly List<Collider> targets = new List<Collider>();
     private Transform floorMarker;
     private Transform head;
 
     public abstract RangeStation Station { get; }
     public virtual bool HasVerdict { get { return false; } } // it plays its own sounds for a hit and a miss
     public Transform LeftHand { get; private set; }
+    public Transform RightMuzzle { get { return gameController.pistolBulletOrigin.transform; } }
     public bool LeftTriggerDown { get { return left.trigger && !lastLeft.trigger; } }
     public bool LeftGripDown { get { return left.grip && !lastLeft.grip; } }
+    public bool RightGripDown { get { return right.grip && !lastRight.grip; } }
     public bool LeftPrimaryDown { get { return left.primary && !lastLeft.primary; } }
     public bool LeftSecondaryDown { get { return left.secondary && !lastLeft.secondary; } }
     public RangeTake RightTake { get { return rightTake; } }
     public RangeTake LeftTake { get { return leftTake; } }
     public RangeShot MainShot { get { return rightTake.Shot; } }
     public RangePhase Phase { get { return rightTake.phase; } }
-    public int TargetCount { get; private set; }
+    public int TargetCount { get { return targets.Count; } }
+    public List<Collider> Targets { get { return targets; } }
 
     protected virtual void Awake()
     {
@@ -145,14 +151,44 @@ public abstract class RangeRoom : MonoBehaviour
     {
         Station.gameObject.SetActive(true);
         Station.Clear();
-        TargetCount = 0;
+        targets.Clear();
         foreach (Collider item in Station.GetComponentsInChildren<Collider>(true))
         {
-            TargetCount += item.CompareTag("Target") ? 1 : 0;
+            if (item.CompareTag("Target"))
+            {
+                targets.Add(item);
+            }
         }
         LeftController leftController = gameController.playerController.leftController;
         leftController.pistol.SetActive(Station.dualShots);
         leftController.hand.SetActive(!Station.dualShots);
+    }
+
+    // Whether this pistol still has something to fire.
+    public virtual bool CanFire(bool leftHand)
+    {
+        return true;
+    }
+
+    // What a camera in the room does not have to show.
+    public virtual IEnumerable<Transform> AroundPlayer()
+    {
+        yield return LeftHand.root;
+        yield return handTip.transform;
+        yield return statusText.transform.parent;
+    }
+
+    // Each pistol has its own line of work, so the board follows both.
+    protected string DualStatus()
+    {
+        float gap = Mathf.Abs(leftTake.hitMoment - rightTake.hitMoment);
+        if (leftTake.TargetsHit > 0 && rightTake.TargetsHit > 0)
+        {
+            return "Both hit, " + gap.ToString("0.00", CultureInfo.InvariantCulture) + " s apart";
+        }
+        string leftStatus = leftTake.Status();
+        string rightStatus = rightTake.Status();
+        return "Left: " + (leftStatus == "" ? "ready" : leftStatus) + "  |  Right: " + (rightStatus == "" ? "ready" : rightStatus);
     }
 
     // The disc under the bullet shows how far away it is, as in the other levels.

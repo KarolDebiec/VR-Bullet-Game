@@ -1,0 +1,797 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56e550e6de53ffc40980bb954f1bc360, type: 3}
+  m_Name: Contract Book
+  m_EditorClassIdentifier: Assembly-CSharp::ContractBook
+  chapters:
+  - Visible Shot
+  - Dual Shots
+  - CCTV
+  - Camera Drone
+  - Tractor Beam
+  - Speed Instructions
+  - Split Shot
+  - Parallel Worlds
+  - Laser Trail
+  - Time Theft
+  - The Blacklist
+  entries:
+  - number: 1
+    title: The Calling Card
+    brief: One shot, one signature. Welcome to the firm.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/001 - The Calling Card
+  - number: 2
+    title: Last Call
+    brief: The bar closes at two. He closes with it.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/002 - Last Call
+  - number: 3
+    title: Penthouse Window
+    brief: It has been filming the client for a week. Smile.
+    figure: {fileID: 6120438293699557422, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/003 - Penthouse Window
+  - number: 4
+    title: The Gallery
+    brief: The original is in a bus locker. Break the copy.
+    figure: {fileID: 1222377288437030358, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Visible Shot/004 - The Gallery
+  - number: 5
+    title: Express Delivery
+    brief: Return to sender. The sender is you.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/005 - Express Delivery
+  - number: 6
+    title: Cat on the Counter
+    brief: The cook salts everything twice. Do not wake the cat.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/006 - Cat on the Counter
+  - number: 7
+    title: The Wrong Twin
+    brief: Six men in one hat. Only one of them owes us money.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/007 - The Wrong Twin
+  - number: 8
+    title: Service Hatch
+    brief: Switch off the basement. The key was lost, the hatch was not.
+    figure: {fileID: -870311772753750571, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Visible Shot/008 - Service Hatch
+  - number: 9
+    title: One Last Dance
+    brief: He leads, she follows. Cut in between two bars.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/009 - One Last Dance
+  - number: 10
+    title: The Rooftop Exit
+    brief: His helicopter is late. You are not.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Visible Shot/010 - The Rooftop Exit
+  - number: 11
+    title: Double Signature
+    brief: Two signatures, one estate. Void both. Spare the notary.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/011 - Double Signature
+  - number: 12
+    title: Mirror Act
+    brief: He saws people in half. We want both halves.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/012 - Mirror Act
+  - number: 13
+    title: Long Left
+    brief: When the bell rings, the balloon pops. Same moment, or no prize.
+    figure: {fileID: -2136353541613031499, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Dual Shots/013 - Long Left
+  - number: 14
+    title: Long Right
+    brief: They came for the ruby. The fossil has seen worse.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/014 - Long Right
+  - number: 15
+    title: Lift the Visor
+    brief: The knight is empty. Almost.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/015 - Lift the Visor
+  - number: 16
+    title: Shared Window
+    brief: They found a new star and sold it twice.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/016 - Shared Window
+  - number: 17
+    title: The Scenic Route
+    brief: Two bags, one owner. He always takes the scenic route.
+    figure: {fileID: -934960761013086126, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Dual Shots/017 - The Scenic Route
+  - number: 18
+    title: Late Arrival
+    brief: The guest checks out first. The bellboy gets no tip.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/018 - Late Arrival
+  - number: 19
+    title: The Counterweight
+    brief: They keep each other in balance. Tip the scales.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/019 - The Counterweight
+  - number: 20
+    title: The Exchange
+    brief: Two cases, two couriers. The change is yours.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Dual Shots/020 - The Exchange
+  - number: 21
+    title: Lobby Camera
+    brief: Table by the wall, back to the door. He forgot the camera.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/021 - Lobby Camera
+  - number: 22
+    title: The Coat Rack
+    brief: It sleeps in stolen furs. Mind the coats.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/022 - The Coat Rack
+  - number: 23
+    title: Kitchen to Hall
+    brief: The soup was poisoned. The waiter insists it was not him.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/023 - Kitchen to Hall
+  - number: 24
+    title: Follow the Stripe
+    brief: Patient zero left the building. He is still in it.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/024 - Follow the Stripe
+  - number: 25
+    title: Casino Overhead
+    brief: He has won eleven times tonight. The house would like to talk.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/025 - Casino Overhead
+  - number: 26
+    title: Room Service
+    brief: He asked not to be disturbed. Knock once.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/026 - Room Service
+  - number: 27
+    title: The Vent
+    brief: It chewed through the alarm wire. Return the favour.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/027 - The Vent
+  - number: 28
+    title: Nine Lives
+    brief: Eight down. One to go.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/028 - Nine Lives
+  - number: 29
+    title: Hat Trick
+    brief: The assistant knows too much. Make it disappear.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/029 - Hat Trick
+  - number: 30
+    title: Backstage
+    brief: Break a leg. We will take care of the rest.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/CCTV/030 - Backstage
+  - number: 31
+    title: Hover Here
+    brief: The gardener buried something. Plant him next to it.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/031 - Hover Here
+  - number: 32
+    title: Look Sideways
+    brief: It leaks oil and secrets. Fix the leak.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/032 - Look Sideways
+  - number: 33
+    title: Over the Cubicles
+    brief: Somebody is selling the payroll. Employee of the month.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/033 - Over the Cubicles
+  - number: 34
+    title: The Far Side
+    brief: He only watches the runway. Come from the other way.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/034 - The Far Side
+  - number: 35
+    title: Follow the Luggage
+    brief: Nobody claimed it for six years. You will.
+    figure: {fileID: -934960761013086126, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Camera Drone/035 - Follow the Luggage
+  - number: 36
+    title: One Good Angle
+    brief: He owns the street. The sign is a warning.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/036 - One Good Angle
+  - number: 37
+    title: Inside the Arcade
+    brief: Everybody grabs for it. Nobody ever wins.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/037 - Inside the Arcade
+  - number: 38
+    title: Up and Out
+    brief: He pulled up the ladder. He forgot the floor.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/038 - Up and Out
+  - number: 39
+    title: Find the Cat
+    brief: Open the pods. Bring back all four.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/039 - Find the Cat
+  - number: 40
+    title: The Parade Float
+    brief: Smile and wave. The mayor has enemies.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Camera Drone/040 - The Parade Float
+  - number: 41
+    title: Small Correction
+    brief: It counted the crates. It should not have.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/041 - Small Correction
+  - number: 42
+    title: Above the Counter
+    brief: It drinks from every glass. Last round.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/042 - Above the Counter
+  - number: 43
+    title: Late Pull
+    brief: He delivers after hours. So do we.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/043 - Late Pull
+  - number: 44
+    title: Down the Chute
+    brief: He built the vault himself. He knows where the hole is.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/044 - Down the Chute
+  - number: 45
+    title: Clear the Chandelier
+    brief: It repeats everything it hears. The ball is full of ears.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/045 - Clear the Chandelier
+  - number: 46
+    title: Hold the Bend
+    brief: It ate the last two tamers. Send in number three.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/046 - Hold the Bend
+  - number: 47
+    title: Change Lanes Twice
+    brief: He sells other people's secrets by the gigabyte. Pull the plug.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/047 - Change Lanes Twice
+  - number: 48
+    title: Keep the Cat Out of It
+    brief: Cut the power. The cat gets a pension.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/048 - Keep the Cat Out of It
+  - number: 49
+    title: The Moving Package
+    brief: Fragile. This side up. Make sure it is neither.
+    figure: {fileID: -934960761013086126, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Tractor Beam/049 - The Moving Package
+  - number: 50
+    title: The Zigzag
+    brief: The casino has two exits. He uses neither.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Tractor Beam/050 - The Zigzag
+  - number: 51
+    title: Shutter Cue
+    brief: He never opens the door. You have a lever.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/051 - Shutter Cue
+  - number: 52
+    title: Raise the Sign
+    brief: The bar is open. The raven is the owner.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/052 - Raise the Sign
+  - number: 53
+    title: Drop the Counterweight
+    brief: Gravity always pays its debts. Collect his.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/053 - Drop the Counterweight
+  - number: 54
+    title: Express Lane
+    brief: He pays to skip every queue. This one is free.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/054 - Express Lane
+  - number: 55
+    title: Going Up
+    brief: He is going down in history. Bring him up first.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/055 - Going Up
+  - number: 56
+    title: Photo Finish
+    brief: One last portrait. He blinked.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/056 - Photo Finish
+  - number: 57
+    title: Three Stage Cues
+    brief: A star is born. A star is cancelled.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/057 - Three Stage Cues
+  - number: 58
+    title: The Rolling Cue Ball
+    brief: He cheats at pool. Bank shot, side pocket.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/058 - The Rolling Cue Ball
+  - number: 59
+    title: Crossing Doors
+    brief: Two locks, one key. The key is timing.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Speed Instructions/059 - Crossing Doors
+  - number: 60
+    title: One Take
+    brief: Lights, camera, action. In that order.
+    figure: {fileID: -934960761013086126, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Speed Instructions/060 - One Take
+  - number: 61
+    title: Four Lights
+    brief: Four witnesses. Lights out for all of them.
+    figure: {fileID: 3649106089566005290, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/061 - Four Lights
+  - number: 62
+    title: Wide Display
+    brief: The masquerade is over. Take off all four faces.
+    figure: {fileID: 8563369486822651608, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/062 - Wide Display
+  - number: 63
+    title: Tight Cluster
+    brief: Four doses of truth. Nobody should take any.
+    figure: {fileID: -9114703323446395147, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/063 - Tight Cluster
+  - number: 64
+    title: Through the Mail Slot
+    brief: Four parcels, all ticking. Return to sender.
+    figure: {fileID: -934960761013086126, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/064 - Through the Mail Slot
+  - number: 65
+    title: High Centre
+    brief: They ring at every funeral. Make this one quiet.
+    figure: {fileID: -2933347437630408163, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/065 - High Centre
+  - number: 66
+    title: Around the Statue
+    brief: Four stones from one crown. The crown would like a word.
+    figure: {fileID: 7740199877417058863, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/066 - Around the Statue
+  - number: 67
+    title: Moving Cross
+    brief: The band loves its lights. The neighbours do not.
+    figure: {fileID: 3649106089566005290, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/067 - Moving Cross
+  - number: 68
+    title: Near and Far
+    brief: Best detective, two years in a row. Cancel the third.
+    figure: {fileID: 1222377288437030358, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/Split Shot/068 - Near and Far
+  - number: 69
+    title: Open for the Long Branch
+    brief: He locked the shutter himself. He forgot about the fuse.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Split Shot/069 - Open for the Long Branch
+  - number: 70
+    title: The Decoy Crate
+    brief: One crate, one drone, one cat. Only one of them is a decoy.
+    figure: {fileID: 6120438293699557422, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Split Shot/070 - The Decoy Crate
+  - number: 71
+    title: Same Room, Different Wall
+    brief: By day he reads. By night he takes notes.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/071 - Same Room, Different Wall
+  - number: 72
+    title: Return Address
+    brief: Letters to this address come back. So should you.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/072 - Return Address
+  - number: 73
+    title: Wait Until Clear
+    brief: The safest man in the city. Only from nine to five.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/073 - Wait Until Clear
+  - number: 74
+    title: High Door, Low Door
+    brief: Nine lives by day, nine by night. Bring your calculator.
+    figure: {fileID: 1096676016111935196, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/074 - High Door, Low Door
+  - number: 75
+    title: The Missing Guest
+    brief: Same chair, same suit. Different man after midnight.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/075 - The Missing Guest
+  - number: 76
+    title: Alternating Vault
+    brief: It knows all the combinations. It keeps repeating them.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/076 - Alternating Vault
+  - number: 77
+    title: Two Versions of the Stage
+    brief: He plays the hero at three and the villain at eight.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/077 - Two Versions of the Stage
+  - number: 78
+    title: Wrong-World Cat
+    brief: It hides behind the cats. That took some courage.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/078 - Wrong-World Cat
+  - number: 79
+    title: Short or Safe
+    brief: He always has two ways out. Today you have both.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/079 - Short or Safe
+  - number: 80
+    title: The Double Booking
+    brief: Room 80 is taken. Twice.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Parallel Worlds/080 - The Double Booking
+  - number: 81
+    title: First Light
+    brief: Three robots, one line. Somebody was very tidy.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/081 - First Light
+  - number: 82
+    title: The Meeting
+    brief: They all signed. The notary only watched.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/082 - The Meeting
+  - number: 83
+    title: Wrong Delivery
+    brief: Deliver the parcel. Not the couriers.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/083 - Wrong Delivery
+  - number: 84
+    title: The Elevator
+    brief: Going up, going down. Going out.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/084 - The Elevator
+  - number: 85
+    title: Rush Hour
+    brief: The 8:15 is on time. They will miss it.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/085 - Rush Hour
+  - number: 86
+    title: Cat Cafe
+    brief: The coffee is poisoned. The cats are regulars.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/086 - Cat Cafe
+  - number: 87
+    title: Power Failure
+    brief: Black out the whole city. Mind the electricity bill.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/087 - Power Failure
+  - number: 88
+    title: Merry-Go-Round
+    brief: The ravens never paid. The cat did.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/088 - Merry-Go-Round
+  - number: 89
+    title: The Orchestra
+    brief: The five of them stole the overture. The conductor wants an encore.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/089 - The Orchestra
+  - number: 90
+    title: The Last Supper
+    brief: Dinner for five. Dessert is on you.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Laser Trail/090 - The Last Supper
+  - number: 91
+    title: Stop the Clock
+    brief: The clockmaker is always on time. Make him wait.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/091 - Stop the Clock
+  - number: 92
+    title: Laundry Day
+    brief: He washes dirty money. Cold cycle.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/092 - Laundry Day
+  - number: 93
+    title: Express Elevator
+    brief: He never takes the stairs. Neither will his replacement.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/093 - Express Elevator
+  - number: 94
+    title: Stolen Seconds
+    brief: He counts every second. Some are missing.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/094 - Stolen Seconds
+  - number: 95
+    title: Late Passenger
+    brief: He missed the train. You must not miss him.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/095 - Late Passenger
+  - number: 96
+    title: The Juggler
+    brief: He never drops anything. Give him a reason.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/096 - The Juggler
+  - number: 97
+    title: Hungry Cat
+    brief: The cat is not guarding it. The cat is having lunch.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/097 - Hungry Cat
+  - number: 98
+    title: Traffic Jam
+    brief: Stuck in traffic is no excuse. Not for him.
+    figure: {fileID: 4300000, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/098 - Traffic Jam
+  - number: 99
+    title: Borrowed Time
+    brief: He lives on borrowed time. We want it back.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/099 - Borrowed Time
+  - number: 100
+    title: The Clockwork King
+    brief: All the city's time ends up with him. Take it back.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/Time Theft/100 - The Clockwork King
+  - number: 101
+    title: Double Exposure
+    brief: One picture, two faces. Neither of them checks out.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/101 - Double Exposure
+  - number: 102
+    title: Air Traffic
+    brief: Four planes, no flight plan. Close the airspace.
+    figure: {fileID: 6120438293699557422, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/102 - Air Traffic
+  - number: 103
+    title: Laser Surgery
+    brief: The doctor hid the evidence around a heart. Operate.
+    figure: {fileID: -9114703323446395147, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/The Blacklist/103 - Laser Surgery
+  - number: 104
+    title: Impossible Window
+    brief: Four lanterns, one gardener who signals the harbour.
+    figure: {fileID: 4865271642969081165, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/The Blacklist/104 - Impossible Window
+  - number: 105
+    title: Phantom Train
+    brief: The midnight train does not exist. Its only passenger does.
+    figure: {fileID: 9206694110332973688, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/105 - Phantom Train
+  - number: 106
+    title: Frozen Formation
+    brief: They never meet. Arrange a reunion.
+    figure: {fileID: 6120438293699557422, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/106 - Frozen Formation
+  - number: 107
+    title: Neon Orchestra
+    brief: Three machines in the band and two real musicians.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/107 - Neon Orchestra
+  - number: 108
+    title: Two Sides of Midnight
+    brief: Two before twelve. Two after.
+    figure: {fileID: -5275254244995644897, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/108 - Two Sides of Midnight
+  - number: 109
+    title: Stolen Light
+    brief: Steal the light, not the statues.
+    figure: {fileID: 6452433638205909334, guid: 0a8786cd97db4a9498999cad02f7dee3, type: 2}
+    paint: {fileID: 2100000, guid: 09d148423b75d864a80a4e641094d40f, type: 2}
+    turned: 1
+    level: Contracts/The Blacklist/109 - Stolen Light
+  - number: 110
+    title: The Final Contract
+    brief: One last contract. It has your name on it.
+    figure: {fileID: 3654849084148370491, guid: b3464e8bf1809f541b116334f76ddbf5, type: 3}
+    paint: {fileID: 2100000, guid: 447bd81421bdd464bb1385d24a141b70, type: 2}
+    turned: 0
+    level: Contracts/The Blacklist/110 - The Final Contract

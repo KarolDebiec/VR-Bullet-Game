@@ -19,11 +19,15 @@ Shader "VR Trajectory/Illustrated"
         [ToggleUI] _Facets ("Flat facets (smooth-normal meshes)", Float) = 0
         [ToggleUI] _InkDepth ("Keep outline over later geometry", Float) = 0
         [Enum(With the level,0,Always there,2)] _WaveSide ("In a block wave", Float) = 0
+        [Toggle(_NOIR)] _Noir ("Nothing but Cutout Noir (cheaper)", Float) = 0
+        _Lamp ("Lamp in the room (position, strength), needs the box above", Vector) = (0, 0, 0, 0)
+        [Enum(No,0,Yes,1)] _Mark ("Keeps the stripes of hidden targets off itself", Float) = 0
     }
 
     SubShader
     {
         Tags { "Queue"="Geometry" "RenderType"="Opaque" "DisableBatching"="True" }
+        Stencil { Ref [_Mark] Pass Replace } // Behind.shader draws targets only where this is 0
 
         CGINCLUDE
         #include "UnityCG.cginc"
@@ -43,6 +47,9 @@ Shader "VR Trajectory/Illustrated"
 
         int CurrentStyle()
         {
+            #if defined(_NOIR)
+                return 5;
+            #endif
             return (int)clamp(round(_TrajectoryStyleOverride > 0
                 ? _TrajectoryStyleOverride - 1 : _Style), 0, 5);
         }
@@ -77,6 +84,7 @@ Shader "VR Trajectory/Illustrated"
             #pragma multi_compile_fwdbase nodirlightmap nodynlightmap novertexlight
             #pragma multi_compile_instancing
             #pragma multi_compile _ _BLOCK_WAVE
+            #pragma shader_feature_local _NOIR
             #include "Lighting.cginc"
             #include "AutoLight.cginc"
 
@@ -85,13 +93,16 @@ Shader "VR Trajectory/Illustrated"
             half4 _Color, _EmissionColor;
             half _Shadow, _Threshold, _Strength, _PanelEdges, _Fill, _Facets;
             float _PatternScale;
+            float4 _Lamp;
 
             struct Surface
             {
                 float4 pos : SV_POSITION;
                 float4 uv : TEXCOORD0;
                 half3 normal : TEXCOORD1;
-                float3 pattern : TEXCOORD2;
+                #if !defined(_NOIR)
+                    float3 pattern : TEXCOORD2;
+                #endif
                 float3 worldPos : TEXCOORD3;
                 UNITY_SHADOW_COORDS(4)
                 UNITY_VERTEX_OUTPUT_STEREO
@@ -108,11 +119,13 @@ Shader "VR Trajectory/Illustrated"
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.uv.xy = v.uv;
                 o.uv.zw = v.lightmapUV * unity_LightmapST.xy + unity_LightmapST.zw;
-                // Preserve world density while keeping the pattern on moving props.
-                float3 scale = float3(length(unity_ObjectToWorld._m00_m10_m20),
-                                      length(unity_ObjectToWorld._m01_m11_m21),
-                                      length(unity_ObjectToWorld._m02_m12_m22));
-                o.pattern = v.vertex.xyz * scale * _PatternScale;
+                #if !defined(_NOIR)
+                    // Preserve world density while keeping the pattern on moving props.
+                    float3 scale = float3(length(unity_ObjectToWorld._m00_m10_m20),
+                                          length(unity_ObjectToWorld._m01_m11_m21),
+                                          length(unity_ObjectToWorld._m02_m12_m22));
+                    o.pattern = v.vertex.xyz * scale * _PatternScale;
+                #endif
                 UNITY_TRANSFER_SHADOW(o, v.lightmapUV);
                 return o;
             }
@@ -159,6 +172,12 @@ Shader "VR Trajectory/Illustrated"
                 face *= dot(face, _WorldSpaceCameraPos - i.worldPos) < 0 ? -1 : 1;
                 normal = _Facets > 0.5h ? half3(face) : normal;
                 half fill = saturate(dot(normal, half3(0.42h, 0.59h, -0.69h)));
+                #if defined(_NOIR)
+                    // The sun only reaches what faces the player. In a room this lamp takes care of the walls around.
+                    float3 toLamp = _Lamp.xyz - i.worldPos;
+                    half lamp = saturate(dot(normal, toLamp) * rsqrt(max(dot(toLamp, toLamp), 1e-4))) * _Lamp.w;
+                    fill = _Lamp.w > 0 ? lamp : fill;
+                #endif
                 half3 lightTint = 1;
                 #if defined(LIGHTMAP_ON)
                     half3 baked = DecodeLightmap(UNITY_SAMPLE_TEX2D(unity_Lightmap, i.uv.zw));
@@ -179,11 +198,16 @@ Shader "VR Trajectory/Illustrated"
 
                 half indirect = fill * _Fill;
                 light = max(light, indirect);
-                half aa = clamp(fwidth(light) * 0.5h, 0.008h, 0.06h);
+                #if defined(_NOIR)
+                    half aa = clamp(fwidth(light) * 0.7h, 0.0015h, 0.06h); // light from a lamp fades slowly, its edge is still cut
+                #else
+                    half aa = clamp(fwidth(light) * 0.5h, 0.008h, 0.06h);
+                #endif
                 half lit = smoothstep(_Threshold - aa, _Threshold + aa, light);
                 half hot = smoothstep(0.83h - aa, 0.83h + aa, light);
                 half3 color = albedo * lightTint * (lerp(_Shadow, 0.88h, lit) + 0.34h * hot + indirect * 0.38h);
 
+                #if !defined(_NOIR)
                 // A fixed oblique projection works on UV-less floors and walls too.
                 float2 p = float2(i.pattern.x + 0.63 * i.pattern.z, i.pattern.y - 0.79 * i.pattern.z);
                 UNITY_BRANCH if (style == 0)
@@ -208,7 +232,9 @@ Shader "VR Trajectory/Illustrated"
                     half dots = Dots(diagonal, 1 - lit * 0.74h);
                     color = lerp(color, _Ink.rgb, dots * _Strength * (1 - lit * 0.87h));
                 }
-                else if (style == 5)
+                else
+                #endif
+                if (style == 5)
                 {
                     half3 highlight = albedo * half3(1.38h, 1.13h, 0.87h);
                     highlight += half3(0.33h, 0.2h, 0.08h) * hot;
@@ -246,6 +272,7 @@ Shader "VR Trajectory/Illustrated"
             #pragma fragment Ink
             #pragma multi_compile_instancing
             #pragma multi_compile _ _BLOCK_WAVE
+            #pragma shader_feature_local _NOIR
 
             struct Stroke
             {
